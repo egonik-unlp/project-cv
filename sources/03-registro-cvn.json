@@ -1,0 +1,603 @@
+{
+  "id": "registro-cvn",
+  "label": "Anexo 1 — CV Normalizado UNLP (Ord. 02, v5.07)",
+  "document": "registro-jtp-2026.pdf / registro-adds-2026.pdf, pages 6+ (identical files)",
+  "lang": "es",
+  "priority": 3,
+  "exhaustive": ["publications", "conferences", "courses", "awards", "supervision"],
+  "notes": "Annexed to the same sworn submission as the grilla, and the only source for publications, congresses, courses, awards and supervision. Institution names are normalised to a single spelling across sources; author lists are normalised to \"Surname, I.\" form. Everything else is transcribed as printed.",
+  "records": [
+    {
+      "collection": "profile",
+      "key": "main",
+      "fields": {
+        "givenName": "Eduardo",
+        "familyName": "Gonik",
+        "fullName": "Eduardo Gonik",
+        "birthDate": "1994-01-23",
+        "birthPlace": "La Plata",
+        "location": { "city": "La Plata", "province": "Buenos Aires", "country": "Argentina" }
+      }
+    },
+
+    {
+      "collection": "contact",
+      "key": "email-institutional",
+      "fields": {
+        "kind": "email",
+        "label": "Institutional email",
+        "value": "gonik@quimica.unlp.edu.ar",
+        "visibility": "public"
+      }
+    },
+    {
+      "collection": "contact",
+      "key": "dni",
+      "fields": {
+        "kind": "national-id",
+        "label": "DNI",
+        "value": "38146502",
+        "visibility": "private"
+      }
+    },
+    {
+      "collection": "contact",
+      "key": "address",
+      "fields": {
+        "kind": "address",
+        "label": "Home address",
+        "value": "Diagonal 79 N° 312 PB, La Plata (1900), Buenos Aires",
+        "visibility": "private"
+      }
+    },
+    {
+      "collection": "contact",
+      "key": "phone-mobile",
+      "fields": {
+        "kind": "phone",
+        "label": "Mobile",
+        "value": "(0221) 15 639-0836",
+        "visibility": "private"
+      }
+    },
+    {
+      "collection": "contact",
+      "key": "phone-landline",
+      "fields": {
+        "kind": "phone",
+        "label": "Landline",
+        "value": "(0221) 483-2864",
+        "visibility": "private"
+      }
+    },
+
+    {
+      "collection": "education",
+      "key": "licenciatura",
+      "fields": {
+        "degree": { "es": "Licenciado en Biotecnología y Biología Molecular" },
+        "level": "undergraduate",
+        "institution": "Universidad Nacional de La Plata",
+        "faculty": "Facultad de Ciencias Exactas",
+        "period": { "start": "2013", "end": "2018", "ongoing": false },
+        "status": "completed",
+        "gradeAverage": 8.21,
+        "gradeAverageBasis": "8.21 con aplazos y 8.21 sin aplazos"
+      }
+    },
+
+    {
+      "collection": "theses",
+      "key": "doctoral",
+      "fields": {
+        "level": "doctorate",
+        "title": {
+          "es": "Desarrollo de nanomateriales con potenciales aplicaciones como marcadores luminiscentes selectivos y fotosensibilizadores con actividad biocida contra el parásito Toxoplasma gondii"
+        },
+        "institution": "INTECH / INIFTA",
+        "advisors": ["Dra. Mónica Cristina González", "Dr. Franco Martín Cabrerizo"],
+        "status": "in-progress"
+      },
+      "flags": {
+        "title": "Completely different from the thesis title in the industry CV. Only one can be the current topic."
+      }
+    },
+
+    {
+      "collection": "fellowships",
+      "key": "cin",
+      "fields": {
+        "name": { "es": "Beca de Estímulo a la Vocación Científica" },
+        "grantor": "Consejo Interuniversitario Nacional",
+        "host": "INIFTA (CONICET – UNLP)",
+        "byCompetition": true,
+        "period": { "start": "2018-05-01", "end": "2019-03-31", "ongoing": false }
+      }
+    },
+    {
+      "collection": "fellowships",
+      "key": "conicet-doctoral",
+      "fields": {
+        "name": { "es": "Beca Interna Doctoral" },
+        "grantor": "CONICET",
+        "host": "INTECH (CONICET – UNSAM)",
+        "byCompetition": true,
+        "period": { "start": "2019-04-01", "end": null, "ongoing": true }
+      }
+    },
+
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-1",
+      "fields": {
+        "title": { "es": "Ayudante Alumno Rentado" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2016-07-01", "end": "2017-06-01", "ongoing": false },
+        "notes": { "es": "Cargo interino por designación transitoria." }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-2",
+      "fields": {
+        "title": { "es": "Ayudante Alumno Rentado" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2017-09-01", "end": "2019-08-01", "ongoing": false },
+        "notes": { "es": "Cargo interino por designación transitoria." }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-3",
+      "fields": {
+        "title": { "es": "Ayudante Alumno Rentado" },
+        "dedication": "simple",
+        "character": "ordinario",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2019-08-01", "end": null, "ongoing": true },
+        "notes": {
+          "es": "Cargo ordinario por concurso. Con licencia desde 08/2021 hasta 12/2022; en posesión actualmente."
+        }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-diplomado-1",
+      "fields": {
+        "title": { "es": "Ayudante Diplomado" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2021-04-01", "end": "2022-11-01", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-diplomado-2",
+      "fields": {
+        "title": { "es": "Ayudante Diplomado" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2023-05-01", "end": "2024-06-01", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "jtp-1",
+      "fields": {
+        "title": { "es": "Jefe de Trabajos Prácticos" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2024-05-01", "end": "2024-09-01", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-5",
+      "fields": {
+        "title": { "es": "Ayudante Alumno Rentado" },
+        "dedication": "simple",
+        "character": "ordinario",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2024-11-01", "end": "2025-03-01", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "jtp-2",
+      "fields": {
+        "title": { "es": "Jefe de Trabajos Prácticos" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2025-03-01", "end": null, "ongoing": true }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "docente-ingreso-2019",
+      "note": "Present only in the normalized CV.",
+      "fields": {
+        "title": { "es": "Docente alumno del curso de ingreso" },
+        "dedication": "simple",
+        "character": "ordinario",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2019-02", "end": "2019-02", "ongoing": false },
+        "notes": { "es": "Designación por concurso." }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "colaborador-ad-honorem",
+      "note": "Present only in the normalized CV.",
+      "fields": {
+        "title": { "es": "Colaborador no remunerado" },
+        "dedication": "simple",
+        "character": "ad-honorem",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2017-06", "end": "2017-09", "ongoing": false }
+      }
+    },
+
+    {
+      "collection": "courses",
+      "key": "cultivo-celulas-2019",
+      "fields": {
+        "title": {
+          "es": "Cultivo de células eucariotas y su utilidad para modelar la interacción entre microorganismos y el hospedador"
+        },
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2019-05-29", "end": "2019-06-07", "ongoing": false },
+        "hours": 60,
+        "grade": 9,
+        "outcome": "passed"
+      }
+    },
+    {
+      "collection": "courses",
+      "key": "fisicoquimica-interfases-2019",
+      "fields": {
+        "title": { "es": "Fisicoquímica de las Interfases. Fundamentos y aplicaciones" },
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2019-02-26", "end": "2019-03-06", "ongoing": false },
+        "hours": 60,
+        "grade": 9,
+        "outcome": "passed"
+      }
+    },
+    {
+      "collection": "courses",
+      "key": "programacion-python-2020",
+      "fields": {
+        "title": { "es": "Programación en Python" },
+        "institution": "Escuela de Ciencia y Tecnología, Universidad Nacional de San Martín",
+        "period": { "start": "2020", "end": "2020", "ongoing": false },
+        "grade": 9,
+        "outcome": "passed"
+      }
+    },
+    {
+      "collection": "courses",
+      "key": "probabilidad-estadistica",
+      "fields": {
+        "title": { "es": "Probabilidad y Estadística en Física Experimental" },
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2020", "end": "2020", "ongoing": false },
+        "hours": 64,
+        "grade": 10,
+        "outcome": "passed"
+      }
+    },
+
+    {
+      "collection": "certifications",
+      "key": "cae",
+      "fields": {
+        "name": "Certificate of Advanced English",
+        "issuer": "University of Cambridge ESOL",
+        "grade": "A",
+        "cefrLevel": "C2"
+      }
+    },
+    {
+      "collection": "certifications",
+      "key": "fce",
+      "note": "Present only in the normalized CV; superseded by the CAE.",
+      "fields": {
+        "name": "First Certificate in English",
+        "issuer": "University of Cambridge ESOL",
+        "grade": "A",
+        "cefrLevel": "C1"
+      }
+    },
+
+    {
+      "collection": "awards",
+      "key": "hackaton-tech-trek-2019",
+      "fields": {
+        "name": { "es": "Segundo puesto — Hackaton Tech Trek 2019" },
+        "placement": "2nd",
+        "organizer": "Tech Trek",
+        "date": "2019-10-12"
+      }
+    },
+
+    {
+      "collection": "publications",
+      "key": "nanotechnology-2020",
+      "fields": {
+        "type": "journal-article",
+        "title": "Staphylococcus aureus biofilm eradication by the synergistic effect exerted by PEG-coated silicon dots immobilized in silica films and light irradiation",
+        "authors": [
+          "Gonik, E.",
+          "Rodríguez Sartori, D.",
+          "Gara, P. D.",
+          "Miñán, A.",
+          "Fernández Lorenzo, M.",
+          "González, M. C."
+        ],
+        "venue": "Nanotechnology",
+        "year": 2020,
+        "volume": "32",
+        "place": "London",
+        "peerReviewed": true,
+        "status": "published"
+      },
+      "flags": {
+        "year": "The CV pairs year 2020 with volume 32; Nanotechnology volume 32 ran in 2021. Check the actual publication year."
+      }
+    },
+    {
+      "collection": "publications",
+      "key": "acs-omega-2021",
+      "fields": {
+        "type": "journal-article",
+        "title": "Environmentally Induced Changes of Commercial Carbon Nanotubes in Aqueous Suspensions. Adaptive Behavior of Bacteria in Biofilms",
+        "authors": [
+          "Rodríguez Sartori, D.",
+          "Bertuola, M.",
+          "Miñán, A.",
+          "Gonik, E.",
+          "González, M. C.",
+          "Fernández Lorenzo de Mele, M."
+        ],
+        "venue": "ACS Omega",
+        "year": 2021,
+        "volume": "6",
+        "pages": "5197–5208",
+        "peerReviewed": true,
+        "status": "published"
+      }
+    },
+    {
+      "collection": "publications",
+      "key": "jacs-arg-2020",
+      "fields": {
+        "type": "review",
+        "title": "Current landscape of the spectroscopic and photochemical properties of β-carboline alkaloids in aqueous media towards understanding their biological role",
+        "authors": [
+          "Yañuk, J. G.",
+          "Villarruel, F. D.",
+          "Alomar, M. L.",
+          "Rasse-Suriani, F. A. O.",
+          "Gonzales, M. M.",
+          "Gonik, E.",
+          "Madriz, L.",
+          "Vargas, R.",
+          "Erra-Balsells, R.",
+          "Denofrio, M. P.",
+          "Cabrerizo, F. M."
+        ],
+        "venue": "Journal of the Argentine Chemical Society",
+        "year": 2020,
+        "place": "Buenos Aires",
+        "peerReviewed": true,
+        "status": "published"
+      }
+    },
+    {
+      "collection": "publications",
+      "key": "nanoarchitectonics-2021",
+      "fields": {
+        "type": "book-chapter",
+        "title": "Optimal Silicon-based nanomaterials for biological applications",
+        "authors": [
+          "Dell'Arciprete, M. L.",
+          "Caregnato, P.",
+          "Rodríguez, H. B.",
+          "Gonik, E.",
+          "Rodríguez Sartori, D.",
+          "González, M. C."
+        ],
+        "venue": "Concepts and Design of Materials Nanoarchitectonics",
+        "year": 2021,
+        "peerReviewed": true,
+        "status": "published"
+      }
+    },
+    {
+      "collection": "publications",
+      "key": "bioinformatics-2022",
+      "fields": {
+        "type": "journal-article",
+        "title": "Impact of protein conformational diversity on AlphaFold predictions",
+        "authors": [
+          "Saldaño, T.",
+          "Escobedo, N.",
+          "Marchetti, J.",
+          "Zea, D. J.",
+          "Mac Donagh, J.",
+          "Velez Rueda, A. J.",
+          "Gonik, E.",
+          "García Melani, A.",
+          "Novomisky Nechcoff, J.",
+          "Salas, M. N.",
+          "Peters, T.",
+          "Demitroff, N.",
+          "Fernandez Alberti, S.",
+          "Palopoli, N.",
+          "Fornasari, M. S.",
+          "Parisi, G."
+        ],
+        "venue": "Bioinformatics",
+        "year": 2022,
+        "peerReviewed": true,
+        "status": "published"
+      }
+    },
+    {
+      "collection": "publications",
+      "key": "acs-anm-2022",
+      "fields": {
+        "type": "journal-article",
+        "title": "Incorporation of N and O into the Shell of Silicon Nanoparticles Offers Tunable Photoluminescence for Imaging Uses",
+        "authors": [
+          "Romero, J. J.",
+          "Dell'Arciprete, M. L.",
+          "Rodríguez, H. B.",
+          "Gonik, E.",
+          "Cacciari, D.",
+          "Moore, A. L.",
+          "González, M. C."
+        ],
+        "venue": "ACS Applied Nano Materials",
+        "year": 2022,
+        "peerReviewed": true,
+        "status": "published"
+      }
+    },
+    {
+      "collection": "publications",
+      "key": "acs-catalysis-submitted",
+      "fields": {
+        "type": "journal-article",
+        "title": "Development of Metal-Organic Nanoparticles Based on Zr6(μ3-O)4(μ3-OH)4 Clusters linked by Perylene-3,4,9,10-Tetracarboxylic Acid: Visible-Light Photocatalytic Redox Properties for Contaminant Degradation and Hydrogen Peroxide Generation",
+        "authors": [
+          "Cacciari, D.",
+          "Gonik, E.",
+          "Beltrán, A. M.",
+          "Mizrahi, M.",
+          "Ezquerra Riega, S.",
+          "Rodríguez, H.",
+          "González, M."
+        ],
+        "venue": "ACS Catalysis",
+        "peerReviewed": true,
+        "status": "submitted"
+      },
+      "flags": {
+        "status": "Recorded as \"manuscrito enviado\" in early 2026. Check whether it has since been accepted or published."
+      }
+    },
+
+    {
+      "collection": "conferences",
+      "key": "nano-2017",
+      "fields": {
+        "event": "XVI Encuentro de Superficies y Materiales Nanoestructurados — Nano 2017",
+        "role": "poster-presenter",
+        "coAuthors": [],
+        "place": "San Carlos de Bariloche",
+        "period": { "start": "2017-05-22", "end": "2017-05-24", "ongoing": false }
+      }
+    },
+    {
+      "collection": "conferences",
+      "key": "biomateriales-2017",
+      "fields": {
+        "event": "Workshop Iberoamericano sobre Biomateriales para Aplicaciones Médicas",
+        "role": "poster-presenter",
+        "coAuthors": [],
+        "place": "CCT La Plata",
+        "period": { "start": "2017-11-01", "end": "2017-11-02", "ongoing": false }
+      }
+    },
+    {
+      "collection": "conferences",
+      "key": "nano-2018",
+      "fields": {
+        "event": "XVII Encuentro de Superficies y Materiales Nanoestructurados — Nano 2018",
+        "role": "poster-presenter",
+        "coAuthors": [],
+        "place": "YPF Tecnología (Y-TEC)",
+        "period": { "start": "2018-05-30", "end": "2018-06-01", "ongoing": false }
+      }
+    },
+    {
+      "collection": "conferences",
+      "key": "biomateriales-2019",
+      "fields": {
+        "event": "Segunda Reunión de Identificación de Líneas de Trabajo: Biomateriales",
+        "role": "co-author",
+        "contribution": "Films de óxido de silicio conteniendo puntos cuánticos del silicio. Efectos bactericidas en presencia de luz UV",
+        "coAuthors": [
+          "Gonik, E.",
+          "Rodríguez Sartori, D.",
+          "Miñán, A.",
+          "Fernández Lorenzo de Mele, M.",
+          "González, M."
+        ],
+        "place": "La Plata, Buenos Aires, Argentina",
+        "period": { "start": "2019-11-21", "end": "2019-11-22", "ongoing": false }
+      }
+    },
+    {
+      "collection": "conferences",
+      "key": "caqi-2021",
+      "fields": {
+        "event": "XXII Congreso Argentino de Fisicoquímica y Química Inorgánica",
+        "role": "poster-presenter",
+        "contribution": "Síntesis y caracterización de MOF porfirínicos con potenciales aplicaciones en sistemas biológicos",
+        "coAuthors": ["Gonik, E.", "Cacciari, R. D.", "Rodríguez, H. B.", "González, M. C."],
+        "place": "La Plata",
+        "period": { "start": "2021-04-19", "end": "2021-04-29", "ongoing": false }
+      },
+      "flags": {
+        "role": "The CV lists this entry as both co-author and poster presenter. The schema allows one role — confirm which to publish.",
+        "period": "The CV gives scattered days (19, 21, 23, 27, 29 April 2021); recorded here as a single span."
+      }
+    },
+
+    {
+      "collection": "supervision",
+      "key": "rodriguez-evc-2023",
+      "fields": {
+        "kind": "student-fellowship",
+        "role": "co-director",
+        "student": "Cecilia Betiana Rodríguez",
+        "institution": "INIFTA (CONICET – UNLP)",
+        "year": 2023
+      }
+    },
+    {
+      "collection": "supervision",
+      "key": "rodriguez-tesina-2023",
+      "fields": {
+        "kind": "undergraduate-thesis",
+        "role": "co-director",
+        "student": "Cecilia Betiana Rodríguez",
+        "topic": {
+          "es": "Desarrollo de materiales nanoestructurados metalorgánicos basados en zirconio y porfirinas para la fotodegradación de contaminantes emergentes"
+        },
+        "institution": "Universidad Nacional de La Plata",
+        "year": 2023,
+        "grade": 10
+      }
+    }
+  ]
+}

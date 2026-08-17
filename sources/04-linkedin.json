@@ -1,0 +1,17 @@
+{
+  "id": "linkedin",
+  "label": "lin.txt — LinkedIn profile URL",
+  "document": "lin.txt",
+  "lang": "en",
+  "priority": 1,
+  "records": [
+    {
+      "collection": "links",
+      "key": "linkedin",
+      "fields": {
+        "platform": "LinkedIn",
+        "url": "https://www.linkedin.com/in/eduardo-gonik-bbb757133"
+      }
+    }
+  ]
+}

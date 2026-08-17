@@ -1,0 +1,248 @@
+{
+  "id": "registro-grilla",
+  "label": "Grilla de Antecedentes — sworn UNLP summary table",
+  "document": "registro-jtp-2026.pdf / registro-adds-2026.pdf, pages 1–5 (identical files)",
+  "lang": "es",
+  "priority": 4,
+  "exhaustive": ["appointments", "fellowships"],
+  "notes": "Declaración jurada. Highest authority for dates and appointments, but its own numbers disagree with the annexed normalized CV in several places.",
+  "records": [
+    {
+      "collection": "profile",
+      "key": "main",
+      "fields": {
+        "fullName": "Eduardo Gonik"
+      }
+    },
+
+    {
+      "collection": "contact",
+      "key": "email-institutional",
+      "fields": {
+        "kind": "email",
+        "label": "Institutional email",
+        "value": "gonik@quimica.unlp.edu.ar",
+        "visibility": "public"
+      }
+    },
+    {
+      "collection": "contact",
+      "key": "dni",
+      "fields": {
+        "kind": "national-id",
+        "label": "DNI",
+        "value": "38146502",
+        "visibility": "private"
+      }
+    },
+    {
+      "collection": "contact",
+      "key": "address",
+      "fields": {
+        "kind": "address",
+        "label": "Home address",
+        "value": "Diagonal 79 N° 312 PB, La Plata",
+        "visibility": "private"
+      }
+    },
+
+    {
+      "collection": "education",
+      "key": "licenciatura",
+      "fields": {
+        "degree": { "es": "Licenciado en Biotecnología y Biología Molecular" },
+        "institution": "Universidad Nacional de La Plata",
+        "period": { "start": "2013", "end": "2018", "ongoing": false },
+        "gradeAverage": 8.21,
+        "gradeAverageBasis": "promedio con aplazos"
+      },
+      "note": "The grid misspells the degree as \"Biotecnlogía\"; corrected here."
+    },
+    {
+      "collection": "education",
+      "key": "tecnico-quimico",
+      "note": "Present only in the sworn grid — absent from the industry CV and from the normalized CV annex.",
+      "fields": {
+        "degree": { "es": "Técnico Químico Universitario" },
+        "level": "technical",
+        "institution": "Universidad Nacional de La Plata",
+        "faculty": "Facultad de Ciencias Exactas",
+        "period": { "start": "2013", "end": "2018", "ongoing": false },
+        "status": "completed",
+        "gradeAverage": 7.44,
+        "gradeAverageBasis": "promedio con aplazos"
+      }
+    },
+
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-1",
+      "fields": {
+        "title": { "es": "Ayudante Alumno Rentado" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2016-07", "end": "2017-06", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-2",
+      "fields": {
+        "title": { "es": "Ayudante Alumno Rentado" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2017-09", "end": "2019-08", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-3",
+      "fields": {
+        "title": { "es": "Ayudante Alumno Rentado" },
+        "dedication": "simple",
+        "character": "ordinario",
+        "resolution": { "number": "1444", "date": "2019-06-28" },
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2019-08", "end": null, "ongoing": true },
+        "notes": { "es": "Con licencia desde 04/2021." }
+      },
+      "flags": {
+        "notes": "The grid says the leave began 04/2021; the normalized CV says 08/2021 to 12/2022. Pick one."
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-diplomado-1",
+      "fields": {
+        "title": { "es": "Ayudante Diplomado" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2021-04", "end": "2022-12-01", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-4",
+      "note": "Present only in the sworn grid — the normalized CV annex skips this appointment.",
+      "fields": {
+        "title": { "es": "Ayudante Alumno Rentado" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2022-12-01", "end": "2023-05-01", "ongoing": false }
+      },
+      "flags": {
+        "period": "The grid prints the end as \"01/052023\" — a broken date, read here as 01/05/2023."
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-diplomado-2",
+      "fields": {
+        "title": { "es": "Ayudante Diplomado" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2023-05-01", "end": "2024-05-01", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "jtp-1",
+      "fields": {
+        "title": { "es": "Jefe de Trabajos Prácticos" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2024-05-01", "end": "2024-09-01", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-5",
+      "fields": {
+        "title": { "es": "Ayudante Alumno Rentado" },
+        "dedication": "simple",
+        "character": "ordinario",
+        "resolution": { "number": "1444", "date": "2019-06-28" },
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2024-11-01", "end": "2025-03-01", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "jtp-2",
+      "fields": {
+        "title": { "es": "Jefe de Trabajos Prácticos" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2025-03-01", "end": "2026-02-15", "ongoing": false }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-diplomado-3",
+      "note": "Present only in the sworn grid.",
+      "fields": {
+        "title": { "es": "Ayudante Diplomado" },
+        "dedication": "simple",
+        "character": "interino",
+        "chair": "Introducción a la Química y Química General",
+        "institution": "Facultad de Ciencias Exactas, UNLP",
+        "period": { "start": "2025-09-01", "end": null, "ongoing": true }
+      },
+      "flags": {
+        "period": "Starts 01/09/2025 while jtp-2 is declared as running until 15/02/2026. Either they were genuinely held at once, or one of the two periods is wrong."
+      }
+    },
+
+    {
+      "collection": "fellowships",
+      "key": "cin",
+      "fields": {
+        "host": "INIFTA (CONICET – UNLP)",
+        "byCompetition": true,
+        "period": { "start": "2018-05", "end": "2019-03", "ongoing": false }
+      }
+    },
+    {
+      "collection": "fellowships",
+      "key": "conicet-doctoral",
+      "fields": {
+        "host": "INTECH (CONICET – UNSAM)",
+        "byCompetition": true,
+        "period": { "start": "2019-04", "end": "2024-04", "ongoing": false }
+      },
+      "flags": {
+        "period": "The grid closes the doctoral fellowship in 04/2024; the normalized CV annex still calls it \"en curso\"."
+      }
+    },
+
+    {
+      "collection": "metrics",
+      "key": "main",
+      "fields": {
+        "journalPublications": 5,
+        "congressPresentations": 5,
+        "grantsAsParticipant": 2,
+        "grantsAsLead": 0
+      },
+      "flags": {
+        "journalPublications": "The grid swears 5, but the annexed publication list contains 7 entries (6 published or in press, 1 submitted)."
+      }
+    }
+  ]
+}

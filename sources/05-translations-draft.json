@@ -1,0 +1,227 @@
+{
+  "id": "translations-draft",
+  "label": "Drafted translations — written for this repository, not from any document",
+  "document": "(none — drafted)",
+  "lang": "en",
+  "priority": 0,
+  "draft": true,
+  "notes": "Supplies the missing half of bilingual fields so the export is usable in both languages. Nothing here is sworn or sourced. Fields whose original-language text is still contested (the doctoral thesis title, the ayudante-alumno-3 leave note) are deliberately left untranslated until you pick the original. Review with `npm run reconcile -- --drafts`.",
+  "records": [
+    {
+      "collection": "profile",
+      "key": "main",
+      "fields": { "headline": { "es": "Ingeniero de Datos" } }
+    },
+
+    {
+      "collection": "summary",
+      "key": "p1",
+      "fields": {
+        "text": {
+          "es": "Ingeniero de Datos orientado a IA, actualmente enfocado en testing, analítica (asincrónica y en tiempo real) y trazabilidad en proyectos basados en IA, con 7 años de experiencia en investigación. He trabajado con frameworks de IA/ML como LangChain, LangGraph, Keras y scikit-learn. También me interesan los lenguajes de bajo nivel."
+        }
+      }
+    },
+    {
+      "collection": "summary",
+      "key": "p2",
+      "fields": {
+        "text": {
+          "es": "Disfruto trabajar en sistemas de datos e IA que resuelven problemas concretos. Me interesa conectar software, analítica y aprendizaje automático en flujos de trabajo prácticos, mientras sigo aprendiendo e intercambiando ideas con los equipos con los que trabajo."
+        }
+      }
+    },
+    {
+      "collection": "summary",
+      "key": "p3",
+      "fields": {
+        "text": {
+          "es": "Abordo el trabajo técnico de manera iterativa: partir de una idea, probarla, analizar los resultados y refinar la solución. Esa forma de trabajar me ayuda a aprender de manera autónoma y a adaptarme a nuevas herramientas o problemas."
+        }
+      }
+    },
+
+    {
+      "collection": "positions",
+      "key": "snappler",
+      "fields": {
+        "role": { "es": "Ingeniero de Datos" },
+        "description": {
+          "es": "Laboratorio interno de IA en Snappler, dedicado a investigar tecnologías emergentes de IA, desarrollar agentes conversacionales y aplicar soluciones de IA a productos reales, incluida una aplicación especializada para inmobiliarias y turismo. La iniciativa tradujo la investigación en IA en casos de uso concretos, ampliando las capacidades del producto e impulsando la innovación en toda la empresa."
+        }
+      }
+    },
+    {
+      "collection": "positions",
+      "key": "unlp",
+      "fields": {
+        "role": { "es": "Ayudante y Jefe de Trabajos Prácticos" },
+        "description": { "es": "Ayudante de cátedra (10 años) — Jefe de Trabajos Prácticos (1 año)." }
+      }
+    },
+    {
+      "collection": "positions",
+      "key": "goodbives",
+      "fields": {
+        "role": { "es": "Algoritmos y Datos" },
+        "description": {
+          "es": "Responsable de un algoritmo de detección de ingredientes de productos en etiquetas comerciales y de la integridad de la base de datos."
+        }
+      }
+    },
+
+    {
+      "collection": "education",
+      "key": "doctorate",
+      "fields": {
+        "degree": { "en": "Doctorate of the Faculty of Exact Sciences, Chemistry area" }
+      }
+    },
+    {
+      "collection": "education",
+      "key": "licenciatura",
+      "fields": {
+        "degree": { "en": "Licentiate in Biotechnology and Molecular Biology (5-year degree)" }
+      }
+    },
+    {
+      "collection": "education",
+      "key": "tecnico-quimico",
+      "fields": { "degree": { "en": "University Chemical Technician" } }
+    },
+
+    {
+      "collection": "theses",
+      "key": "undergraduate",
+      "fields": {
+        "title": {
+          "en": "Development of nanostructured films based on silicon and biological polymers with an inhibitory effect on bacterial biofilm growth"
+        }
+      }
+    },
+
+    {
+      "collection": "fellowships",
+      "key": "cin",
+      "fields": { "name": { "en": "Scientific Vocation Encouragement Fellowship (EVC-CIN)" } }
+    },
+    {
+      "collection": "fellowships",
+      "key": "conicet-doctoral",
+      "fields": { "name": { "en": "CONICET Internal Doctoral Fellowship" } }
+    },
+
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-1",
+      "fields": {
+        "title": { "en": "Undergraduate Teaching Assistant (paid)" },
+        "notes": { "en": "Interim post by transitory appointment." }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-2",
+      "fields": {
+        "title": { "en": "Undergraduate Teaching Assistant (paid)" },
+        "notes": { "en": "Interim post by transitory appointment." }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-3",
+      "fields": { "title": { "en": "Undergraduate Teaching Assistant (paid)" } }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-4",
+      "fields": { "title": { "en": "Undergraduate Teaching Assistant (paid)" } }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-alumno-5",
+      "fields": { "title": { "en": "Undergraduate Teaching Assistant (paid)" } }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-diplomado-1",
+      "fields": { "title": { "en": "Graduate Teaching Assistant" } }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-diplomado-2",
+      "fields": { "title": { "en": "Graduate Teaching Assistant" } }
+    },
+    {
+      "collection": "appointments",
+      "key": "ayudante-diplomado-3",
+      "fields": { "title": { "en": "Graduate Teaching Assistant" } }
+    },
+    {
+      "collection": "appointments",
+      "key": "jtp-1",
+      "fields": { "title": { "en": "Chief of Practical Classes" } }
+    },
+    {
+      "collection": "appointments",
+      "key": "jtp-2",
+      "fields": { "title": { "en": "Chief of Practical Classes" } }
+    },
+    {
+      "collection": "appointments",
+      "key": "docente-ingreso-2019",
+      "fields": {
+        "title": { "en": "Student instructor, Faculty entrance course" },
+        "notes": { "en": "Appointed by competitive selection." }
+      }
+    },
+    {
+      "collection": "appointments",
+      "key": "colaborador-ad-honorem",
+      "fields": { "title": { "en": "Unpaid teaching collaborator" } }
+    },
+
+    {
+      "collection": "courses",
+      "key": "cultivo-celulas-2019",
+      "fields": {
+        "title": {
+          "en": "Eukaryotic cell culture and its use in modelling microorganism–host interaction"
+        }
+      }
+    },
+    {
+      "collection": "courses",
+      "key": "fisicoquimica-interfases-2019",
+      "fields": {
+        "title": { "en": "Physical chemistry of interfaces: fundamentals and applications" }
+      }
+    },
+    {
+      "collection": "courses",
+      "key": "programacion-python-2020",
+      "fields": { "title": { "en": "Programming in Python" } }
+    },
+    {
+      "collection": "courses",
+      "key": "probabilidad-estadistica",
+      "fields": { "title": { "en": "Probability and statistics in experimental physics" } }
+    },
+
+    {
+      "collection": "awards",
+      "key": "hackaton-tech-trek-2019",
+      "fields": { "name": { "en": "Second place — Hackaton Tech Trek 2019" } }
+    },
+
+    {
+      "collection": "supervision",
+      "key": "rodriguez-tesina-2023",
+      "fields": {
+        "topic": {
+          "en": "Development of zirconium- and porphyrin-based metal-organic nanostructured materials for the photodegradation of emerging contaminants"
+        }
+      }
+    }
+  ]
+}

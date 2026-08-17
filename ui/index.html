@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CV data — reconcile &amp; preview</title>
+    <link rel="stylesheet" href="/app.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>📄</text></svg>"
+    />
+  </head>
+  <body>
+    <header class="bar">
+      <h1>CV data</h1>
+
+      <nav class="tabs" role="tablist">
+        <button role="tab" class="tab is-active" data-tab="reconcile">Reconcile</button>
+        <button role="tab" class="tab" data-tab="edit">Edit</button>
+        <button role="tab" class="tab" data-tab="preview">Preview</button>
+      </nav>
+
+      <div class="bar-end">
+        <div class="view-picker">
+          <label for="view-select">View</label>
+          <div class="select-wrap select-wrap-sm">
+            <select id="view-select" class="input"></select>
+          </div>
+          <button id="new-view" class="btn btn-quiet" title="Start another CV over the same databank">New CV</button>
+        </div>
+        <span id="status" class="pill"></span>
+        <button id="export" class="btn btn-primary">Write out/</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ------------------------------------------------------ reconcile -->
+      <section id="panel-reconcile" class="panel is-active">
+        <aside class="queue">
+          <div class="queue-filters" id="filters"></div>
+          <ol class="queue-list" id="queue"></ol>
+        </aside>
+
+        <div class="work" id="work"></div>
+      </section>
+
+      <!-- ----------------------------------------------------------- edit -->
+      <section id="panel-edit" class="panel">
+        <aside class="nav-rail">
+          <div class="nav-search">
+            <input id="edit-filter" type="search" placeholder="Filter records…" autocomplete="off" />
+          </div>
+          <nav class="nav-list" id="edit-nav"></nav>
+        </aside>
+        <div class="sheet" id="edit-sheet"></div>
+      </section>
+
+      <!-- -------------------------------------------------------- preview -->
+      <section id="panel-preview" class="panel">
+        <div class="preview-toolbar">
+          <div class="seg" id="lang">
+            <button class="seg-btn is-active" data-lang="en">EN</button>
+            <button class="seg-btn" data-lang="es">ES</button>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="show-quality" />
+            <span>Show data quality</span>
+          </label>
+          <span class="grow"></span>
+          <span class="hint" id="preview-hint"></span>
+        </div>
+        <article class="cv" id="cv"></article>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

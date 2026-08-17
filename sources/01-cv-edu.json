@@ -1,0 +1,269 @@
+{
+  "id": "cv-edu",
+  "label": "CV edu.pdf — English industry CV",
+  "document": "CV edu.pdf",
+  "lang": "en",
+  "priority": 2,
+  "notes": "Self-authored technical CV aimed at industry. Authoritative for the software side, informal about academic dates.",
+  "records": [
+    {
+      "collection": "profile",
+      "key": "main",
+      "fields": {
+        "givenName": "Eduardo",
+        "familyName": "Gonik",
+        "fullName": "Eduardo Gonik",
+        "headline": { "en": "Data Engineer" }
+      }
+    },
+
+    {
+      "collection": "summary",
+      "key": "p1",
+      "fields": {
+        "order": 1,
+        "text": {
+          "en": "AI-oriented Data Engineer with current concern on testing, analytics (both asynchronous and real-time) and tracing in general in AI-based projects, with 7 years of experience in research. Employed AI/ML frameworks like LangChain, LangGraph, Keras and scikit-learn. Also interested in lower level languages."
+        }
+      },
+      "flags": {
+        "text": "The PDF reads \"7 year experience in research\" and \"sklearn\"; transcribed here as \"7 years\" and \"scikit-learn\". Confirm the figure — the record shows research starting with the 2018 CIN fellowship."
+      }
+    },
+    {
+      "collection": "summary",
+      "key": "p2",
+      "fields": {
+        "order": 2,
+        "text": {
+          "en": "I enjoy working on data and AI systems that solve concrete problems. I'm interested in connecting software, analytics, and machine learning in practical workflows, while continuing to learn and exchange ideas with the teams I work with."
+        }
+      }
+    },
+    {
+      "collection": "summary",
+      "key": "p3",
+      "fields": {
+        "order": 3,
+        "text": {
+          "en": "I approach technical work in an iterative way: starting from an idea, testing it, analyzing the results, and refining the solution. This mindset helps me learn independently and adapt to new tools or problems."
+        }
+      }
+    },
+
+    {
+      "collection": "positions",
+      "key": "snappler",
+      "note": "Only source for this role.",
+      "fields": {
+        "organization": "Snappler",
+        "role": { "en": "Data Engineer" },
+        "kind": "industry",
+        "period": { "start": "2026-11", "end": null, "ongoing": true },
+        "description": {
+          "en": "Internal AI Laboratory at Snappler, focused on researching emerging AI technologies, developing conversational agents, and applying AI solutions to real products, including a specialized application for real estate and tourism. The initiative translated AI research into practical use cases, enhancing product capabilities and driving innovation across the company."
+        },
+        "technologies": [
+          "OpenAI",
+          "LangChain",
+          "LangGraph",
+          "Claude Code",
+          "Node.js",
+          "TypeScript",
+          "Docker",
+          "PostgreSQL",
+          "AWS",
+          "Langfuse"
+        ]
+      },
+      "flags": {
+        "period": "The PDF says \"November 2026 - present\", which has not happened yet (today is 2026-08-13). Almost certainly a typo for an earlier year.",
+        "technologies": "The PDF lists \"LangGraph\" twice and spells the last entry \"Lagfuse\"; de-duplicated and read as Langfuse here. Confirm."
+      }
+    },
+    {
+      "collection": "positions",
+      "key": "unlp",
+      "fields": {
+        "organization": "Universidad Nacional de La Plata",
+        "role": { "en": "Teaching Assistant — Chief of Practical Classes" },
+        "kind": "academic",
+        "period": { "start": "2016-07", "end": null, "ongoing": true },
+        "description": {
+          "en": "Teaching Assistant (10 years) — Chief of Practical Classes (1 year)."
+        },
+        "technologies": []
+      },
+      "flags": {
+        "description": "Summarises the appointments listed under `appointments`. The record shows Jefe de Trabajos Prácticos held 2024-05→2024-09 and 2025-03→present, which is more than one year."
+      }
+    },
+    {
+      "collection": "positions",
+      "key": "goodbives",
+      "note": "Only source for this role; absent from the sworn UNLP grid, whose professional-background table is blank.",
+      "fields": {
+        "organization": "Goodbives Movement",
+        "role": { "en": "Algorithm & Data" },
+        "kind": "industry",
+        "period": { "start": "2021-03", "end": "2026-03", "ongoing": false },
+        "description": {
+          "en": "Responsible for an algorithm for product ingredient detection in commercial labels, and for database integrity."
+        },
+        "technologies": []
+      },
+      "flags": {
+        "role": "The PDF gives no job title, only a responsibility. \"Algorithm & Data\" is a placeholder — replace it with your real title."
+      }
+    },
+
+    {
+      "collection": "education",
+      "key": "doctorate",
+      "fields": {
+        "degree": { "es": "Doctor de la Facultad de Ciencias Exactas, área Química" },
+        "level": "doctorate",
+        "institution": "Universidad Nacional de La Plata",
+        "faculty": "Facultad de Ciencias Exactas",
+        "period": { "start": "2019", "end": null, "ongoing": true },
+        "status": "in-progress"
+      }
+    },
+    {
+      "collection": "education",
+      "key": "licenciatura",
+      "fields": {
+        "degree": { "es": "Licenciado en Biotecnología y Biología Molecular" },
+        "level": "undergraduate",
+        "institution": "Universidad Nacional de La Plata",
+        "faculty": "Facultad de Ciencias Exactas",
+        "period": { "start": "2013", "end": "2018", "ongoing": false },
+        "status": "completed"
+      }
+    },
+
+    {
+      "collection": "theses",
+      "key": "doctoral",
+      "fields": {
+        "level": "doctorate",
+        "title": {
+          "es": "Desarrollo de materiales organometálicos basados en Hf y Zr con aplicaciones en terapia fotodinámica"
+        },
+        "institution": "Universidad Nacional de La Plata",
+        "status": "in-progress"
+      },
+      "flags": {
+        "title": "Completely different from the title sworn in the UNLP normalized CV. One of the two is the current topic and the other is superseded — pick the one that is true today."
+      }
+    },
+    {
+      "collection": "theses",
+      "key": "undergraduate",
+      "note": "Only source for the tesina title.",
+      "fields": {
+        "level": "undergraduate",
+        "title": {
+          "es": "Desarrollo de films nanoestructurados basados en el silicio y polímeros biológicos con efecto inhibitorio para el crecimiento de biofilms bacterianos"
+        },
+        "institution": "Universidad Nacional de La Plata",
+        "status": "completed"
+      }
+    },
+
+    {
+      "collection": "courses",
+      "key": "probabilidad-estadistica",
+      "fields": {
+        "title": { "es": "Probabilidad y Estadística en Física Experimental" },
+        "institution": "Universidad Nacional de La Plata",
+        "instructor": "Dr. Hernán Wahlberg",
+        "period": { "start": "2020", "end": "2020", "ongoing": false },
+        "outcome": "passed"
+      }
+    },
+
+    {
+      "collection": "certifications",
+      "key": "cae",
+      "fields": {
+        "name": "Certificate of Advanced English",
+        "issuer": "University of Cambridge ESOL",
+        "grade": "A",
+        "cefrLevel": "C2"
+      }
+    },
+
+    {
+      "collection": "skills",
+      "key": "languages",
+      "fields": {
+        "label": { "en": "Languages", "es": "Lenguajes" },
+        "items": [
+          { "name": "JavaScript / TypeScript", "level": "primary" },
+          { "name": "Rust", "level": "primary" },
+          { "name": "Zig", "level": "working" },
+          { "name": "Julia", "level": "primary" },
+          { "name": "Python", "level": "primary" },
+          { "name": "Go", "level": "familiar" },
+          { "name": "OCaml", "level": "familiar" }
+        ]
+      },
+      "flags": {
+        "items": "The PDF groups Go and OCaml as \"some experience\" and does not rank the rest. Levels are inferred — adjust them."
+      }
+    },
+    {
+      "collection": "skills",
+      "key": "databases",
+      "fields": {
+        "label": { "en": "Databases", "es": "Bases de datos" },
+        "items": [
+          { "name": "PostgreSQL", "level": "primary" },
+          { "name": "Redis", "level": "working" },
+          { "name": "Qdrant", "level": "working" }
+        ]
+      }
+    },
+    {
+      "collection": "skills",
+      "key": "frameworks",
+      "fields": {
+        "label": { "en": "Frameworks", "es": "Frameworks" },
+        "items": [
+          { "name": "LangChain", "level": "primary" },
+          { "name": "LangGraph", "level": "primary" },
+          { "name": "Keras", "level": "working" },
+          { "name": "Leptos", "level": "working" },
+          { "name": "Axum", "level": "working" },
+          { "name": "Express", "level": "working" },
+          { "name": "Flask", "level": "working" },
+          { "name": "Julia data ecosystem", "level": "working" }
+        ]
+      }
+    },
+    {
+      "collection": "skills",
+      "key": "platforms",
+      "fields": {
+        "label": { "en": "Platforms", "es": "Plataformas" },
+        "items": [
+          { "name": "Linux", "level": "primary" },
+          { "name": "Windows", "level": "working" },
+          { "name": "macOS", "level": "working" }
+        ]
+      }
+    },
+
+    {
+      "collection": "metrics",
+      "key": "main",
+      "fields": {
+        "researchYears": 7
+      },
+      "flags": {
+        "researchYears": "Claimed in the summary paragraph. Research appointments in this repository start in 2018."
+      }
+    }
+  ]
+}

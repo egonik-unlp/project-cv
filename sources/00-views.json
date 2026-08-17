@@ -1,0 +1,740 @@
+{
+  "id": "structure",
+  "label": "Views — the arrangements the databank can be read through",
+  "document": "(none — this repository's layout)",
+  "lang": "en",
+  "priority": 5,
+  "notes": "Not transcribed from anything. Records live in the databank; a view decides which of them appear, in what order, under what headings. Adding or removing a view changes no record. Group labels follow the website's nav vocabulary (work/proyectos, stack/herramientas, research/investigación).",
+  "records": [
+    {
+      "collection": "views",
+      "key": "industry",
+      "fields": {
+        "label": {
+          "en": "Industry CV",
+          "es": "CV profesional"
+        },
+        "description": {
+          "en": "Data & AI engineering for a hiring audience: what you build, what you build it with. The academic record appears only where it carries weight.",
+          "es": "Ingeniería de datos e IA para un lector que contrata: qué construís y con qué. El registro académico aparece sólo donde pesa."
+        },
+        "order": 1,
+        "language": "both",
+        "isDefault": true
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "industry-profile",
+      "fields": {
+        "view": "industry",
+        "label": {
+          "en": "Profile",
+          "es": "Perfil"
+        },
+        "order": 1,
+        "contains": [
+          "summary"
+        ],
+        "collapsed": false,
+        "visibility": "public"
+      }
+    },
+    {
+      "collection": "groups",
+      "key": "industry-work",
+      "fields": {
+        "view": "industry",
+        "label": {
+          "en": "Work",
+          "es": "Proyectos"
+        },
+        "order": 1
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "industry-experience",
+      "fields": {
+        "view": "industry",
+        "label": {
+          "en": "Experience",
+          "es": "Experiencia"
+        },
+        "order": 1,
+        "contains": [
+          "positions"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "industry-work"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "industry-stack",
+      "fields": {
+        "view": "industry",
+        "label": {
+          "en": "Stack",
+          "es": "Herramientas"
+        },
+        "order": 2,
+        "contains": [
+          "skills"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "industry-work"
+      }
+    },
+    {
+      "collection": "groups",
+      "key": "industry-background",
+      "fields": {
+        "view": "industry",
+        "label": {
+          "en": "Background",
+          "es": "Formación"
+        },
+        "order": 2
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "industry-education",
+      "fields": {
+        "view": "industry",
+        "label": {
+          "en": "Education",
+          "es": "Formación"
+        },
+        "order": 1,
+        "contains": [
+          "education"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "industry-background",
+        "exclude": [
+          "tecnico-quimico"
+        ]
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "industry-selected",
+      "fields": {
+        "view": "industry",
+        "label": {
+          "en": "Selected publications",
+          "es": "Publicaciones seleccionadas"
+        },
+        "order": 2,
+        "contains": [
+          "publications"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "industry-background",
+        "limit": 3,
+        "note": {
+          "en": "Three of seven; the full list is on the academic CV.",
+          "es": "Tres de siete; la lista completa está en el CV académico."
+        }
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "industry-awards",
+      "fields": {
+        "view": "industry",
+        "label": {
+          "en": "Awards",
+          "es": "Distinciones"
+        },
+        "order": 3,
+        "contains": [
+          "awards"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "industry-background"
+      }
+    },
+    {
+      "collection": "views",
+      "key": "academic",
+      "fields": {
+        "label": {
+          "en": "Academic CV",
+          "es": "CV académico"
+        },
+        "description": {
+          "en": "The UNLP and CONICET record in full: teaching appointments, publications, congresses, fellowships and supervision.",
+          "es": "El registro completo UNLP y CONICET: cargos docentes, publicaciones, congresos, becas y dirección."
+        },
+        "order": 2,
+        "language": "es",
+        "isDefault": false
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "academic-profile",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Profile",
+          "es": "Perfil"
+        },
+        "order": 1,
+        "contains": [
+          "summary"
+        ],
+        "collapsed": false,
+        "visibility": "public"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "academic-glance",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "At a glance",
+          "es": "Resumen"
+        },
+        "order": 2,
+        "contains": [
+          "metrics"
+        ],
+        "collapsed": false,
+        "visibility": "public"
+      }
+    },
+    {
+      "collection": "groups",
+      "key": "academic-research",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Research",
+          "es": "Investigación"
+        },
+        "order": 1
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "academic-publications",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Publications",
+          "es": "Publicaciones"
+        },
+        "order": 1,
+        "contains": [
+          "publications"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "academic-research"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "academic-conferences",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Conferences",
+          "es": "Congresos"
+        },
+        "order": 2,
+        "contains": [
+          "conferences"
+        ],
+        "collapsed": true,
+        "visibility": "public",
+        "group": "academic-research"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "academic-fellowships",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Fellowships",
+          "es": "Becas"
+        },
+        "order": 3,
+        "contains": [
+          "fellowships"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "academic-research"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "academic-supervision",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Supervision",
+          "es": "Dirección"
+        },
+        "order": 4,
+        "contains": [
+          "supervision"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "academic-research"
+      }
+    },
+    {
+      "collection": "groups",
+      "key": "academic-teaching",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Teaching",
+          "es": "Docencia"
+        },
+        "order": 2
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "academic-appointments",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Appointments",
+          "es": "Cargos"
+        },
+        "order": 1,
+        "contains": [
+          "appointments"
+        ],
+        "collapsed": true,
+        "visibility": "public",
+        "group": "academic-teaching",
+        "note": {
+          "en": "Cátedra de Introducción a la Química y Química General, Facultad de Ciencias Exactas, UNLP.",
+          "es": "Cátedra de Introducción a la Química y Química General, Facultad de Ciencias Exactas, UNLP."
+        }
+      }
+    },
+    {
+      "collection": "groups",
+      "key": "academic-background",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Background",
+          "es": "Formación"
+        },
+        "order": 3
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "academic-education",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Education",
+          "es": "Formación"
+        },
+        "order": 1,
+        "contains": [
+          "education",
+          "theses"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "academic-background"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "academic-training",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Courses & certifications",
+          "es": "Cursos y certificaciones"
+        },
+        "order": 2,
+        "contains": [
+          "courses",
+          "certifications"
+        ],
+        "collapsed": true,
+        "visibility": "public",
+        "group": "academic-background"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "academic-awards",
+      "fields": {
+        "view": "academic",
+        "label": {
+          "en": "Awards",
+          "es": "Distinciones"
+        },
+        "order": 3,
+        "contains": [
+          "awards"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "academic-background"
+      }
+    },
+    {
+      "collection": "views",
+      "key": "short",
+      "fields": {
+        "label": {
+          "en": "One page",
+          "es": "Una página"
+        },
+        "description": {
+          "en": "The shortest honest version: who you are, where you work, what you work with, and the degree.",
+          "es": "La versión honesta más corta: quién sos, dónde trabajás, con qué trabajás y el título."
+        },
+        "order": 3,
+        "language": "en",
+        "isDefault": false
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "short-profile",
+      "fields": {
+        "view": "short",
+        "label": {
+          "en": "Profile",
+          "es": "Perfil"
+        },
+        "order": 1,
+        "contains": [
+          "summary"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "include": [
+          "p1"
+        ]
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "short-experience",
+      "fields": {
+        "view": "short",
+        "label": {
+          "en": "Experience",
+          "es": "Experiencia"
+        },
+        "order": 2,
+        "contains": [
+          "positions"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "include": [
+          "snappler",
+          "unlp"
+        ]
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "short-stack",
+      "fields": {
+        "view": "short",
+        "label": {
+          "en": "Stack",
+          "es": "Herramientas"
+        },
+        "order": 3,
+        "contains": [
+          "skills"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "include": [
+          "languages",
+          "databases"
+        ]
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "short-education",
+      "fields": {
+        "view": "short",
+        "label": {
+          "en": "Education",
+          "es": "Formación"
+        },
+        "order": 4,
+        "contains": [
+          "education"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "include": [
+          "doctorate",
+          "licenciatura"
+        ]
+      }
+    },
+    {
+      "collection": "views",
+      "key": "teaching",
+      "fields": {
+        "label": {
+          "en": "Teaching CV",
+          "es": "CV docente"
+        },
+        "description": {
+          "en": "For a UNLP appointment, ordered like the Grilla de Antecedentes itself: formación, docencia, investigación.",
+          "es": "Para un cargo en la UNLP, en el orden de la propia Grilla de Antecedentes: formación, docencia, investigación."
+        },
+        "order": 4,
+        "language": "es",
+        "isDefault": false
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "teaching-profile",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Profile",
+          "es": "Perfil"
+        },
+        "order": 1,
+        "contains": [
+          "summary"
+        ],
+        "collapsed": false,
+        "visibility": "public"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "teaching-glance",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "At a glance",
+          "es": "Resumen"
+        },
+        "order": 2,
+        "contains": [
+          "metrics"
+        ],
+        "collapsed": false,
+        "visibility": "public"
+      }
+    },
+    {
+      "collection": "groups",
+      "key": "teaching-formacion",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Education",
+          "es": "Formación"
+        },
+        "order": 1
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "teaching-education",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Degrees",
+          "es": "Títulos"
+        },
+        "order": 1,
+        "contains": [
+          "education",
+          "theses"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "teaching-formacion"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "teaching-courses",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Courses & certifications",
+          "es": "Cursos y certificaciones"
+        },
+        "order": 2,
+        "contains": [
+          "courses",
+          "certifications"
+        ],
+        "collapsed": true,
+        "visibility": "public",
+        "group": "teaching-formacion"
+      }
+    },
+    {
+      "collection": "groups",
+      "key": "teaching-docencia",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Teaching",
+          "es": "Docencia"
+        },
+        "order": 2
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "teaching-appointments",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Appointments",
+          "es": "Cargos"
+        },
+        "order": 1,
+        "contains": [
+          "appointments"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "teaching-docencia",
+        "note": {
+          "en": "Cátedra de Introducción a la Química y Química General, Facultad de Ciencias Exactas, UNLP.",
+          "es": "Cátedra de Introducción a la Química y Química General, Facultad de Ciencias Exactas, UNLP."
+        }
+      }
+    },
+    {
+      "collection": "groups",
+      "key": "teaching-investigacion",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Research",
+          "es": "Investigación"
+        },
+        "order": 3
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "teaching-fellowships",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Fellowships",
+          "es": "Becas"
+        },
+        "order": 1,
+        "contains": [
+          "fellowships"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "teaching-investigacion"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "teaching-publications",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Publications",
+          "es": "Publicaciones"
+        },
+        "order": 2,
+        "contains": [
+          "publications"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "teaching-investigacion"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "teaching-conferences",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Conferences",
+          "es": "Congresos"
+        },
+        "order": 3,
+        "contains": [
+          "conferences"
+        ],
+        "collapsed": true,
+        "visibility": "public",
+        "group": "teaching-investigacion"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "teaching-supervision",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Supervision",
+          "es": "Dirección"
+        },
+        "order": 4,
+        "contains": [
+          "supervision"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "teaching-investigacion"
+      }
+    },
+    {
+      "collection": "sections",
+      "key": "teaching-awards",
+      "fields": {
+        "view": "teaching",
+        "label": {
+          "en": "Awards",
+          "es": "Distinciones"
+        },
+        "order": 5,
+        "contains": [
+          "awards"
+        ],
+        "collapsed": false,
+        "visibility": "public",
+        "group": "teaching-investigacion"
+      }
+    }
+  ]
+}

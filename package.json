@@ -1,0 +1,21 @@
+{
+  "name": "cv-data",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Assisted reconciliation of CV data from multiple source documents into a single validated export.",
+  "scripts": {
+    "reconcile": "node src/reconcile.ts",
+    "ui": "node src/serve.ts",
+    "report": "node src/reconcile.ts --report",
+    "build": "node src/build.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,1764 @@
+<title>CV Schema Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+/* Tokens lifted from ui/app.css so this pane matches the rest of the app.
+   Three-state theming: bare :root is light, the media query handles "system",
+   the [data-theme] stamps handle an explicit choice. */
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f2;
+  --line: #e2e2dd;
+  --line-strong: #cfcfc8;
+  --ink: #1b1b19;
+  --ink-2: #55554e;
+  --ink-3: #86867c;
+  --accent: #b03052;
+  --accent-soft: #fbeaef;
+  --warn: #9a6412;
+  --warn-soft: #fdf1de;
+  --ok: #2f6b45;
+  --ok-soft: #e6f2ea;
+  --info: #35608f;
+  --info-soft: #e7f0f9;
+  --shadow: 0 6px 24px rgb(27 27 25 / 0.13);
+  --radius: 10px;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16161a;
+    --surface: #1e1e23;
+    --surface-2: #26262c;
+    --line: #33333b;
+    --line-strong: #45454f;
+    --ink: #ecece8;
+    --ink-2: #b3b3ad;
+    --ink-3: #83838c;
+    --accent: #ff7d9e;
+    --accent-soft: #3a1d27;
+    --warn: #e8b464;
+    --warn-soft: #3a2e1a;
+    --ok: #7fc79b;
+    --ok-soft: #1d3227;
+    --info: #86b6e6;
+    --info-soft: #1b2b3d;
+    --shadow: 0 6px 24px rgb(0 0 0 / 0.4);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16161a;
+  --surface: #1e1e23;
+  --surface-2: #26262c;
+  --line: #33333b;
+  --line-strong: #45454f;
+  --ink: #ecece8;
+  --ink-2: #b3b3ad;
+  --ink-3: #83838c;
+  --accent: #ff7d9e;
+  --accent-soft: #3a1d27;
+  --warn: #e8b464;
+  --warn-soft: #3a2e1a;
+  --ok: #7fc79b;
+  --ok-soft: #1d3227;
+  --info: #86b6e6;
+  --info-soft: #1b2b3d;
+  --shadow: 0 6px 24px rgb(0 0 0 / 0.4);
+}
+
+* { box-sizing: border-box; }
+html { height: 100%; }
+body {
+  margin: 0;
+  min-height: 100%;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 var(--sans);
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
+
+/* ------------------------------------------------------------------ bar -- */
+.bar {
+  display: flex; align-items: center; gap: 20px;
+  padding: 0 20px; height: 54px; flex: none;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.bar h1 { margin: 0; font-size: 15px; font-weight: 620; letter-spacing: -0.01em; }
+.bar-end { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.tabs { display: flex; gap: 2px; }
+.tab {
+  border: 0; background: none; color: var(--ink-3);
+  padding: 6px 12px; border-radius: 7px; cursor: pointer;
+}
+.tab:hover { color: var(--ink); background: var(--surface-2); }
+.tab.is-active { color: var(--ink); background: var(--surface-2); font-weight: 560; }
+.tab:disabled { cursor: default; opacity: 0.55; }
+.tab:disabled:hover { background: none; color: var(--ink-3); }
+
+.pill {
+  font-size: 12.5px; color: var(--ink-2); white-space: nowrap;
+  padding: 4px 10px; border-radius: 20px; background: var(--surface-2);
+}
+.pill.is-dirty { background: var(--accent-soft); color: var(--accent); font-weight: 560; }
+
+.btn {
+  font-size: 13.5px; padding: 6px 13px; border-radius: 7px;
+  border: 1px solid var(--line-strong); background: var(--surface);
+  cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: var(--surface-2); }
+.btn:disabled { opacity: 0.45; cursor: default; background: var(--surface); }
+.btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn-primary:hover:not(:disabled) { opacity: 0.87; background: var(--ink); }
+.btn-ghost { border-color: transparent; color: var(--ink-2); }
+.btn-ghost:hover { border-color: var(--line); }
+.btn-sm { font-size: 12.5px; padding: 3px 9px; }
+.btn-danger { color: var(--accent); }
+
+/* --------------------------------------------------------------- shell -- */
+main { flex: 1; min-height: 0; display: flex; }
+
+.rail-left  { width: 292px; flex: none; border-right: 1px solid var(--line); background: var(--surface); }
+.rail-right { width: 356px; flex: none; border-left: 1px solid var(--line); background: var(--surface); }
+.rail-left, .rail-right { display: flex; flex-direction: column; min-height: 0; }
+.center { flex: 1; min-width: 0; overflow-y: auto; }
+
+.rail-head {
+  display: flex; align-items: center; gap: 8px; flex: none;
+  padding: 11px 14px; border-bottom: 1px solid var(--line);
+}
+.eyebrow {
+  font-size: 11px; font-weight: 680; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.rail-body { overflow-y: auto; flex: 1; min-height: 0; }
+
+/* ----------------------------------------------------------- cat list -- */
+.group-head {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 14px 14px 5px;
+}
+.group-head .eyebrow { color: var(--ink-2); }
+.group-note { font-size: 11.5px; color: var(--ink-3); }
+
+.cats { list-style: none; margin: 0; padding: 0 6px 6px; display: flex; flex-direction: column; gap: 1px; }
+
+.cat {
+  display: grid;
+  grid-template-columns: 14px 16px 1fr auto;
+  align-items: center; gap: 8px;
+  padding: 7px 8px; border-radius: 7px;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+.cat:hover { background: var(--surface-2); }
+.cat.is-active { background: var(--accent-soft); border-left-color: var(--accent); }
+.cat.is-off { opacity: 0.62; }
+.cat.is-off .cat-name { text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.cat.is-drag { opacity: 0.35; }
+.cat.is-over { box-shadow: inset 0 2px 0 var(--accent); }
+.cat.is-new .cat-name { color: var(--accent); }
+
+.grip {
+  color: var(--ink-3); font-size: 11px; line-height: 1; cursor: grab;
+  text-align: center; letter-spacing: -1px; user-select: none;
+}
+.cat.is-locked .grip { visibility: hidden; cursor: default; }
+.cat-toggle { margin: 0; cursor: pointer; accent-color: var(--accent); }
+.cat-main { min-width: 0; }
+.cat-name {
+  font-family: var(--mono); font-size: 12.5px; display: block;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cat-sub { font-size: 11px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+.cat-end { display: flex; align-items: center; gap: 6px; }
+
+.dots { display: flex; gap: 2px; }
+.dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--line-strong);
+}
+.dot.is-on { background: var(--ink-2); }
+.dot.is-on.is-draft { background: var(--accent); }
+
+.count { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.qbadge {
+  font-size: 10.5px; font-weight: 620; font-variant-numeric: tabular-nums;
+  padding: 1px 5px; border-radius: 4px;
+  background: var(--warn-soft); color: var(--warn);
+}
+.chip-derived {
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 1px 5px; border-radius: 4px; background: var(--info-soft); color: var(--info);
+}
+
+.rail-foot {
+  flex: none; padding: 10px 14px; border-top: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.kbd-hint { font-size: 11px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.kbd {
+  font-family: var(--mono); font-size: 10.5px;
+  border: 1px solid var(--line-strong); border-bottom-width: 2px;
+  border-radius: 4px; padding: 0 4px; color: var(--ink-3);
+}
+
+/* -------------------------------------------------------------- detail -- */
+.detail { max-width: 760px; padding: 24px 30px 60px; display: flex; flex-direction: column; gap: 26px; }
+
+.d-head { display: flex; flex-direction: column; gap: 10px; }
+.d-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.d-slug { font-family: var(--mono); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+.d-kind {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 5px; background: var(--surface-2); color: var(--ink-3);
+}
+.d-actions { margin-left: auto; display: flex; gap: 6px; }
+.d-desc { color: var(--ink-2); font-size: 14px; margin: 0; max-width: 62ch; }
+
+.facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fact {
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 12px; min-width: 104px; background: var(--surface);
+}
+.fact b { display: block; font-size: 17px; font-weight: 640; font-variant-numeric: tabular-nums; }
+.fact span { font-size: 11px; color: var(--ink-3); }
+.fact.is-warn b { color: var(--warn); }
+
+.block { display: flex; flex-direction: column; gap: 10px; }
+.block-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+.grow { flex: 1; }
+
+.labels { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.field-label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--ink-3); }
+input[type="text"], select {
+  font: inherit; font-size: 13.5px; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: 7px; padding: 6px 9px; width: 100%;
+}
+input[type="text"]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+input.mono-in { font-family: var(--mono); font-size: 12.5px; }
+select { cursor: pointer; }
+
+/* field rows */
+.rows { display: flex; flex-direction: column; gap: 4px; }
+.row {
+  display: grid;
+  grid-template-columns: 1fr 168px 92px 28px;
+  gap: 8px; align-items: center;
+  padding: 5px 8px; border-radius: 7px;
+}
+.row:hover { background: var(--surface-2); }
+.row.is-system { opacity: 0.8; }
+.row.is-sub { margin-left: 22px; grid-template-columns: 1fr 168px 92px 28px; }
+.row-name { font-family: var(--mono); font-size: 12.5px; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.row-name span.txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag {
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 1px 5px; border-radius: 4px; background: var(--surface-2); color: var(--ink-3); flex: none;
+}
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.info { background: var(--info-soft); color: var(--info); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.accent { background: var(--accent-soft); color: var(--accent); }
+.row-type { font-size: 12.5px; color: var(--ink-2); }
+.row-req { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.row-req input { accent-color: var(--accent); margin: 0; }
+.x {
+  border: 0; background: none; color: var(--ink-3); cursor: pointer;
+  font-size: 15px; line-height: 1; padding: 2px 5px; border-radius: 5px;
+}
+.x:hover { background: var(--accent-soft); color: var(--accent); }
+.x:disabled { visibility: hidden; }
+.row-enum { grid-column: 1 / -1; margin-left: 2px; }
+.row-derived { grid-column: 1 / -1; font-size: 11.5px; color: var(--ink-3); margin-left: 2px; }
+.row-derived.is-broken { color: var(--warn); }
+
+.note {
+  font-size: 12.5px; color: var(--ink-2); background: var(--surface-2);
+  border-radius: 8px; padding: 10px 13px; margin: 0;
+}
+.note code { color: var(--ink); }
+.note.is-accent { background: var(--accent-soft); color: var(--accent); }
+
+.srcs { display: flex; flex-direction: column; gap: 5px; }
+.src {
+  display: grid; grid-template-columns: 8px 108px 1fr auto; gap: 10px;
+  align-items: center; font-size: 12.5px; padding: 3px 0;
+}
+.src-name { font-family: var(--mono); font-size: 11.5px; }
+.src-label { color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src-n { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.src.is-off { opacity: 0.4; }
+
+/* new-category form */
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+.tpl {
+  text-align: left; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 8px; padding: 10px 12px; cursor: pointer;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.tpl:hover { border-color: var(--line-strong); }
+.tpl.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.tpl b { font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+.tpl span { font-size: 11.5px; color: var(--ink-3); }
+.tpl.is-on span { color: var(--accent); }
+
+.empty { padding: 80px 30px; color: var(--ink-2); max-width: 46ch; }
+.empty h2 { font-size: 18px; margin: 0 0 8px; color: var(--ink); }
+
+/* --------------------------------------------------------------- ledger -- */
+.seg { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg-btn { border: 0; background: none; color: var(--ink-2); font-size: 12px; padding: 4px 9px; cursor: pointer; }
+.seg-btn:hover { background: var(--surface-2); }
+.seg-btn.is-active { background: var(--ink); color: var(--bg); }
+
+.ledger { padding: 12px 14px 40px; display: flex; flex-direction: column; gap: 18px; }
+.led-block { display: flex; flex-direction: column; gap: 7px; }
+.led-block > .eyebrow { padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+
+.change { font-size: 12.5px; display: flex; gap: 8px; align-items: baseline; }
+.change .sign { font-family: var(--mono); font-weight: 700; flex: none; width: 11px; }
+.change.add .sign { color: var(--ok); }
+.change.del .sign { color: var(--accent); }
+.change.mod .sign { color: var(--info); }
+.change code { color: var(--ink); }
+.change em { color: var(--ink-3); font-style: normal; }
+
+.impact {
+  font-size: 12.5px; line-height: 1.5;
+  padding: 9px 11px; border-radius: 8px;
+  background: var(--surface-2); color: var(--ink-2);
+  box-shadow: inset 2px 0 0 var(--line-strong);
+}
+.impact.error { background: var(--warn-soft); color: var(--warn); box-shadow: inset 2px 0 0 var(--warn); }
+.impact.info  { background: var(--info-soft); color: var(--info); box-shadow: inset 2px 0 0 var(--info); }
+.impact.ok    { background: var(--ok-soft); color: var(--ok); box-shadow: inset 2px 0 0 var(--ok); }
+.impact b { font-weight: 620; }
+.impact code { color: inherit; font-weight: 600; }
+
+.files { display: flex; flex-direction: column; gap: 3px; }
+.file { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 12px; align-items: baseline; }
+.file-path { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+.file-note { color: var(--ink-3); font-size: 11px; text-align: right; }
+.file.is-manual .file-path { color: var(--warn); }
+
+.quiet { font-size: 12.5px; color: var(--ink-3); }
+
+pre.code {
+  margin: 0; padding: 12px 14px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  font: 11.5px/1.6 var(--mono); color: var(--ink-2);
+  overflow-x: auto; white-space: pre;
+}
+pre.code .k { color: var(--accent); }
+pre.code .c { color: var(--ink-3); }
+pre.code .n { color: var(--ink); font-weight: 600; }
+pre.code mark { background: var(--ok-soft); color: var(--ok); border-radius: 3px; }
+
+/* --------------------------------------------------------------- footer -- */
+.foot {
+  flex: none; height: 40px; display: flex; align-items: center; gap: 14px;
+  padding: 0 20px; border-top: 1px solid var(--line);
+  background: var(--surface); font-size: 12.5px; color: var(--ink-3);
+}
+.foot .grow { flex: 1; }
+.dirtylist { display: flex; gap: 10px; align-items: center; overflow: hidden; white-space: nowrap; }
+
+/* --------------------------------------------------------------- modal -- */
+.scrim {
+  position: fixed; inset: 0; background: rgb(27 27 25 / 0.42);
+  display: flex; align-items: center; justify-content: center; padding: 30px; z-index: 60;
+}
+.modal {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); width: min(760px, 100%); max-height: 100%;
+  display: flex; flex-direction: column;
+}
+.modal-head { padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
+.modal-head h2 { margin: 0 0 4px; font-size: 15px; font-weight: 620; }
+.modal-head p { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+.modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.modal-foot { padding: 12px 20px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+
+.toast {
+  position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--bg); padding: 9px 18px;
+  border-radius: 20px; font-size: 13.5px; z-index: 70; box-shadow: var(--shadow);
+}
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+@media (max-width: 1180px) { .rail-right { width: 300px; } }
+@media (max-width: 1000px) { .rail-right { display: none; } }
+</style>
+
+<header class="bar">
+  <h1>CV data</h1>
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab is-active" aria-selected="true">Schema</button>
+    <button role="tab" class="tab" disabled title="Prototype — the other two tabs live in ui/app.js">Reconcile</button>
+    <button role="tab" class="tab" disabled title="Prototype — the other two tabs live in ui/app.js">Preview</button>
+  </nav>
+  <div class="bar-end">
+    <span id="status" class="pill"></span>
+    <button id="revert" class="btn btn-ghost">Revert</button>
+    <button id="apply" class="btn btn-primary">Apply schema</button>
+  </div>
+</header>
+
+<main>
+  <!-- ---------------------------------------------------------- rail -- -->
+  <aside class="rail-left">
+    <div class="rail-head">
+      <span class="eyebrow">Categories</span>
+      <span class="grow" style="flex:1"></span>
+      <button id="add-cat" class="btn btn-sm">+ New</button>
+    </div>
+    <div class="rail-body" id="rail"></div>
+    <div class="rail-foot">
+      <div class="kbd-hint">
+        <span><span class="kbd">j</span> <span class="kbd">k</span> move</span>
+        <span><span class="kbd">space</span> in / out</span>
+        <span><span class="kbd">alt</span>+<span class="kbd">↑↓</span> reorder</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- -------------------------------------------------------- detail -- -->
+  <div class="center" id="center"></div>
+
+  <!-- -------------------------------------------------------- ledger -- -->
+  <aside class="rail-right">
+    <div class="rail-head">
+      <span class="eyebrow">Consequences</span>
+      <span style="flex:1"></span>
+      <div class="seg" id="led-tabs">
+        <button class="seg-btn is-active" data-view="impact">Impact</button>
+        <button class="seg-btn" data-view="zod">Zod</button>
+        <button class="seg-btn" data-view="json">JSON</button>
+        <button class="seg-btn" data-view="rust">Rust</button>
+      </div>
+    </div>
+    <div class="rail-body" id="ledger"></div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span id="foot-summary"></span>
+  <span class="grow"></span>
+  <span class="quiet">Prototype — nothing on disk changes until <code>Apply schema</code> is wired up.</span>
+</footer>
+
+<div id="toast" class="toast" hidden></div>
+
+<script type="module">
+/* ==========================================================================
+   CV Schema Studio — choose the categories that make up your CV, and see what
+   that does to src/schema.ts and everything generated from it.
+
+   Seed data is real: collections and field types are transcribed from
+   src/schema.ts, record counts and source coverage from sources/*.json, open
+   question counts from `runPipeline()`. Editing is local to this page.
+   ========================================================================== */
+
+/* ----------------------------------------------------------- reference -- */
+
+const SOURCES = [
+  { id: "registro-grilla",   short: "grilla",   priority: 4, lang: "es", draft: false, label: "Grilla de Antecedentes (sworn)" },
+  { id: "registro-cvn",      short: "cvn",      priority: 3, lang: "es", draft: false, label: "Anexo 1 — CV Normalizado UNLP" },
+  { id: "cv-edu",            short: "cv-edu",   priority: 2, lang: "en", draft: false, label: "CV edu.pdf — industry CV" },
+  { id: "linkedin",          short: "linkedin", priority: 1, lang: "en", draft: false, label: "lin.txt — LinkedIn" },
+  { id: "translations-draft",short: "draft",    priority: 0, lang: "en", draft: true,  label: "Drafted translations" },
+];
+
+/** Field types, and how each one lands in every generated artefact. */
+const TYPES = {
+  text:           { label: "Text",                zod: "z.string()",            json: { type: "string" },  rust: "String" },
+  bilingual:      { label: "Bilingual text",      zod: "Bilingual",             json: { $ref: "#/$defs/Bilingual" }, rust: "Text" },
+  url:            { label: "URL",                 zod: "z.url()",               json: { type: "string", format: "uri" }, rust: "String" },
+  "partial-date": { label: "Partial date",        zod: "PartialDate",           json: { type: "string", pattern: "^\\d{4}(-\\d{2}(-\\d{2})?)?$" }, rust: "String" },
+  period:         { label: "Period (start–end)",  zod: "Period",                json: { $ref: "#/$defs/Period" }, rust: "Period" },
+  number:         { label: "Number",              zod: "z.number()",            json: { type: "number" },  rust: "f32" },
+  integer:        { label: "Whole number",        zod: "z.number().int()",      json: { type: "integer" }, rust: "i64" },
+  boolean:        { label: "Yes / no",            zod: "z.boolean()",           json: { type: "boolean" }, rust: "bool" },
+  enum:           { label: "One of a list",       zod: null,                    json: null,                rust: null },
+  "text-list":    { label: "List of text",        zod: "z.array(z.string())",   json: { type: "array", items: { type: "string" } }, rust: "Vec<String>" },
+  "record-list":  { label: "List of sub-records", zod: null,                    json: null,                rust: null },
+  record:         { label: "Sub-record",          zod: null,                    json: null,                rust: null },
+  confidence:     { label: "Confidence",          zod: "Confidence",            json: { $ref: "#/$defs/Confidence" }, rust: "Confidence" },
+  visibility:     { label: "Visibility",          zod: "Visibility",            json: { $ref: "#/$defs/Visibility" }, rust: "Visibility" },
+};
+
+/* Real numbers, measured from the repo. */
+const RECORDS = {
+  summary: { total: 3, by: { "cv-edu": 3, "translations-draft": 3 } },
+  positions: { total: 3, by: { "cv-edu": 3, "translations-draft": 3 } },
+  appointments: { total: 12, by: { "registro-grilla": 10, "registro-cvn": 10, "translations-draft": 12 } },
+  education: { total: 3, by: { "cv-edu": 2, "registro-grilla": 2, "registro-cvn": 1, "translations-draft": 3 } },
+  theses: { total: 2, by: { "cv-edu": 2, "registro-cvn": 1, "translations-draft": 1 } },
+  fellowships: { total: 2, by: { "registro-grilla": 2, "registro-cvn": 2, "translations-draft": 2 } },
+  courses: { total: 4, by: { "cv-edu": 1, "registro-cvn": 4, "translations-draft": 4 } },
+  certifications: { total: 2, by: { "cv-edu": 1, "registro-cvn": 2 } },
+  publications: { total: 7, by: { "registro-cvn": 7 } },
+  conferences: { total: 5, by: { "registro-cvn": 5 } },
+  awards: { total: 1, by: { "registro-cvn": 1, "translations-draft": 1 } },
+  supervision: { total: 2, by: { "registro-cvn": 2, "translations-draft": 1 } },
+  skills: { total: 4, by: { "cv-edu": 4 } },
+  contact: { total: 5, by: { "registro-grilla": 3, "registro-cvn": 5 } },
+  links: { total: 1, by: { linkedin: 1 } },
+  profile: { total: 1, by: { "cv-edu": 1, "registro-grilla": 1, "registro-cvn": 1, "translations-draft": 1 } },
+  metrics: { total: 1, by: { "cv-edu": 1, "registro-grilla": 1 } },
+};
+
+const QUESTIONS = {
+  appointments: 24, positions: 10, courses: 5, education: 4, fellowships: 4,
+  summary: 4, theses: 3, conferences: 2, metrics: 2, publications: 2,
+  contact: 1, skills: 1, awards: 1, profile: 1, supervision: 1,
+};
+
+const ERRORS = {
+  appointments: 7, theses: 2, metrics: 2, fellowships: 2,
+  courses: 1, contact: 1, education: 1, positions: 1,
+};
+
+const KEY_FIELD    = { name: "key", type: "text", req: true, system: "stable slug that identifies the same real-world entity across sources" };
+const IDENT_FIELD  = { name: "key", type: "text", req: true, system: "source-side identity only — not exported", sourceOnly: true };
+const CONF_FIELD   = { name: "confidence", type: "confidence", req: true, system: "how much the sources agree: confirmed / single-source / disputed" };
+
+/** Transcribed from src/schema.ts. `order` follows COLLECTIONS, the export order. */
+const BUILTIN = [
+  { slug: "summary", kind: "collection", label: { en: "Summary", es: "Perfil" },
+    desc: "One paragraph of the personal statement per record, so each can be translated and reordered on its own.",
+    fields: [KEY_FIELD, { name: "order", type: "integer", req: true }, { name: "text", type: "bilingual", req: true }] },
+
+  { slug: "positions", kind: "collection", label: { en: "Experience", es: "Experiencia" },
+    desc: "A job or engagement as it should appear on a website timeline.",
+    fields: [KEY_FIELD,
+      { name: "organization", type: "text", req: true },
+      { name: "role", type: "bilingual", req: true },
+      { name: "kind", type: "enum", req: true, values: ["industry", "academic", "volunteer"] },
+      { name: "period", type: "period", req: true },
+      { name: "description", type: "bilingual", req: false },
+      { name: "technologies", type: "text-list", req: true },
+      CONF_FIELD] },
+
+  { slug: "appointments", kind: "collection", label: { en: "Academic appointments", es: "Cargos docentes" },
+    desc: "The granular formal UNLP record — one row per designation, with its resolution.",
+    fields: [KEY_FIELD,
+      { name: "title", type: "bilingual", req: true },
+      { name: "dedication", type: "enum", req: true, values: ["simple", "semi-exclusive", "exclusive"] },
+      { name: "character", type: "enum", req: true, values: ["interino", "ordinario", "transitorio", "ad-honorem"] },
+      { name: "resolution", type: "record", req: false, sub: [{ name: "number", type: "text", req: true }, { name: "date", type: "partial-date", req: true }] },
+      { name: "chair", type: "text", req: false },
+      { name: "institution", type: "text", req: true },
+      { name: "period", type: "period", req: true },
+      { name: "notes", type: "bilingual", req: false },
+      CONF_FIELD] },
+
+  { slug: "education", kind: "collection", label: { en: "Education", es: "Formación" },
+    desc: "Degrees and postgraduate coursework, completed or in progress.",
+    fields: [KEY_FIELD,
+      { name: "degree", type: "bilingual", req: true },
+      { name: "level", type: "enum", req: true, values: ["technical", "undergraduate", "doctorate", "postgraduate-course"] },
+      { name: "institution", type: "text", req: true },
+      { name: "faculty", type: "text", req: false },
+      { name: "period", type: "period", req: true },
+      { name: "status", type: "enum", req: true, values: ["completed", "in-progress"] },
+      { name: "gradeAverage", type: "number", req: false },
+      { name: "gradeAverageBasis", type: "text", req: false },
+      CONF_FIELD] },
+
+  { slug: "theses", kind: "collection", label: { en: "Theses", es: "Tesis" },
+    desc: "Undergraduate and doctoral theses, with advisors and grade.",
+    fields: [KEY_FIELD,
+      { name: "level", type: "enum", req: true, values: ["undergraduate", "doctorate"] },
+      { name: "title", type: "bilingual", req: true },
+      { name: "institution", type: "text", req: true },
+      { name: "advisors", type: "text-list", req: false },
+      { name: "status", type: "enum", req: true, values: ["completed", "in-progress"] },
+      { name: "grade", type: "number", req: false },
+      CONF_FIELD] },
+
+  { slug: "fellowships", kind: "collection", label: { en: "Fellowships", es: "Becas" },
+    desc: "Funded research fellowships — the closest thing the current schema has to a grant.",
+    fields: [KEY_FIELD,
+      { name: "name", type: "bilingual", req: true },
+      { name: "grantor", type: "text", req: true },
+      { name: "host", type: "text", req: true },
+      { name: "byCompetition", type: "boolean", req: true },
+      { name: "period", type: "period", req: true },
+      CONF_FIELD] },
+
+  { slug: "courses", kind: "collection", label: { en: "Courses", es: "Cursos" },
+    desc: "Postgraduate and training courses, passed or attended.",
+    fields: [KEY_FIELD,
+      { name: "title", type: "bilingual", req: true },
+      { name: "institution", type: "text", req: true },
+      { name: "instructor", type: "text", req: false },
+      { name: "period", type: "period", req: true },
+      { name: "hours", type: "integer", req: false },
+      { name: "grade", type: "number", req: false },
+      { name: "outcome", type: "enum", req: true, values: ["passed", "attended"] },
+      CONF_FIELD] },
+
+  { slug: "certifications", kind: "collection", label: { en: "Certifications", es: "Certificaciones" },
+    desc: "Language and professional certificates. Not bilingual — the names are proper nouns.",
+    fields: [KEY_FIELD,
+      { name: "name", type: "text", req: true },
+      { name: "issuer", type: "text", req: true },
+      { name: "grade", type: "text", req: false },
+      { name: "cefrLevel", type: "enum", req: false, values: ["A1", "A2", "B1", "B2", "C1", "C2"] },
+      CONF_FIELD] },
+
+  { slug: "publications", kind: "collection", label: { en: "Publications", es: "Publicaciones" },
+    desc: "Journal articles, reviews, chapters and proceedings. Titles stay in their language of record.",
+    fields: [KEY_FIELD,
+      { name: "type", type: "enum", req: true, values: ["journal-article", "review", "book-chapter", "proceedings"] },
+      { name: "title", type: "text", req: true },
+      { name: "authors", type: "text-list", req: true },
+      { name: "venue", type: "text", req: true },
+      { name: "year", type: "integer", req: false },
+      { name: "volume", type: "text", req: false },
+      { name: "pages", type: "text", req: false },
+      { name: "place", type: "text", req: false },
+      { name: "peerReviewed", type: "boolean", req: true },
+      { name: "status", type: "enum", req: true, values: ["published", "accepted", "submitted"] },
+      { name: "doi", type: "text", req: false },
+      CONF_FIELD] },
+
+  { slug: "conferences", kind: "collection", label: { en: "Conferences", es: "Congresos" },
+    desc: "Congress contributions — posters, talks, co-authorships, attendance.",
+    fields: [KEY_FIELD,
+      { name: "event", type: "text", req: true },
+      { name: "role", type: "enum", req: true, values: ["poster-presenter", "co-author", "speaker", "attendee"] },
+      { name: "contribution", type: "text", req: false },
+      { name: "coAuthors", type: "text-list", req: true },
+      { name: "place", type: "text", req: true },
+      { name: "period", type: "period", req: true },
+      CONF_FIELD] },
+
+  { slug: "awards", kind: "collection", label: { en: "Awards", es: "Premios" },
+    desc: "Prizes and distinctions, with placement where there was one.",
+    fields: [KEY_FIELD,
+      { name: "name", type: "bilingual", req: true },
+      { name: "placement", type: "text", req: false },
+      { name: "organizer", type: "text", req: true },
+      { name: "date", type: "partial-date", req: true },
+      CONF_FIELD] },
+
+  { slug: "supervision", kind: "collection", label: { en: "Supervision", es: "Dirección" },
+    desc: "Students supervised — undergraduate theses and student fellowships.",
+    fields: [KEY_FIELD,
+      { name: "kind", type: "enum", req: true, values: ["undergraduate-thesis", "student-fellowship"] },
+      { name: "role", type: "enum", req: true, values: ["director", "co-director"] },
+      { name: "student", type: "text", req: true },
+      { name: "topic", type: "bilingual", req: false },
+      { name: "institution", type: "text", req: true },
+      { name: "year", type: "integer", req: true },
+      { name: "grade", type: "number", req: false },
+      CONF_FIELD] },
+
+  { slug: "skills", kind: "collection", label: { en: "Skills", es: "Habilidades" },
+    desc: "Grouped skills. Each group holds a list of items with a proficiency level.",
+    fields: [KEY_FIELD,
+      { name: "label", type: "bilingual", req: true },
+      { name: "items", type: "record-list", req: true, sub: [
+        { name: "name", type: "text", req: true },
+        { name: "level", type: "enum", req: true, values: ["primary", "working", "familiar"] }] }] },
+
+  { slug: "contact", kind: "collection", label: { en: "Contact", es: "Contacto" },
+    desc: "Contact points. Each one carries its own visibility — private ones never reach out/cv.json.",
+    fields: [IDENT_FIELD,
+      { name: "kind", type: "enum", req: true, values: ["email", "phone", "address", "national-id", "website"] },
+      { name: "label", type: "text", req: true },
+      { name: "value", type: "text", req: true },
+      { name: "visibility", type: "visibility", req: true }] },
+
+  { slug: "links", kind: "collection", label: { en: "Links", es: "Enlaces" },
+    desc: "Profile links by platform.",
+    fields: [IDENT_FIELD,
+      { name: "platform", type: "text", req: true },
+      { name: "url", type: "url", req: true }] },
+
+  { slug: "profile", kind: "singleton", label: { en: "Profile", es: "Perfil" }, locked: true,
+    desc: "Who you are. A singleton — sources address it as profile/main.",
+    fields: [
+      { name: "givenName", type: "text", req: true },
+      { name: "familyName", type: "text", req: true },
+      { name: "fullName", type: "text", req: true },
+      { name: "headline", type: "bilingual", req: true },
+      { name: "birthDate", type: "partial-date", req: false },
+      { name: "birthPlace", type: "text", req: false },
+      { name: "location", type: "record", req: false, sub: [
+        { name: "city", type: "text", req: true },
+        { name: "province", type: "text", req: false },
+        { name: "country", type: "text", req: true }] }] },
+
+  { slug: "metrics", kind: "singleton", label: { en: "Metrics", es: "Métricas" },
+    desc: "Aggregate counts. Declared values come from the sworn grid; derived values are computed from the lists in this same export.",
+    fields: [
+      { name: "journalPublications",  type: "integer", req: true, derivedFrom: "publications" },
+      { name: "congressPresentations",type: "integer", req: true, derivedFrom: "conferences" },
+      { name: "grantsAsParticipant",  type: "integer", req: true, declared: true },
+      { name: "grantsAsLead",         type: "integer", req: true, declared: true },
+      { name: "teachingYears",        type: "number",  req: true, derivedFrom: "appointments" },
+      { name: "researchYears",        type: "number",  req: true, derivedFrom: "fellowships" }] },
+];
+
+/** Starting points for a new category. `grants` first — it is the gap in the current schema. */
+const TEMPLATES = {
+  grants: {
+    slug: "grants", label: { en: "Grants", es: "Subsidios" },
+    desc: "Funded research projects. The sworn grid already declares counts for these (grantsAsLead, grantsAsParticipant) but there is nowhere to list them.",
+    fields: [KEY_FIELD,
+      { name: "title", type: "bilingual", req: true },
+      { name: "funder", type: "text", req: true },
+      { name: "programme", type: "text", req: false },
+      { name: "code", type: "text", req: false },
+      { name: "role", type: "enum", req: true, values: ["lead", "co-lead", "participant"] },
+      { name: "amount", type: "number", req: false },
+      { name: "currency", type: "enum", req: false, values: ["ARS", "USD", "EUR"] },
+      { name: "period", type: "period", req: true },
+      CONF_FIELD],
+  },
+  patents: {
+    slug: "patents", label: { en: "Patents", es: "Patentes" },
+    desc: "Filed or granted patents.",
+    fields: [KEY_FIELD,
+      { name: "title", type: "bilingual", req: true },
+      { name: "office", type: "text", req: true },
+      { name: "number", type: "text", req: false },
+      { name: "inventors", type: "text-list", req: true },
+      { name: "status", type: "enum", req: true, values: ["filed", "granted", "rejected"] },
+      { name: "date", type: "partial-date", req: true },
+      CONF_FIELD],
+  },
+  languages: {
+    slug: "languages", label: { en: "Languages", es: "Idiomas" },
+    desc: "Spoken languages with a CEFR level — currently buried inside certifications.",
+    fields: [KEY_FIELD,
+      { name: "language", type: "bilingual", req: true },
+      { name: "level", type: "enum", req: true, values: ["A1", "A2", "B1", "B2", "C1", "C2", "native"] },
+      CONF_FIELD],
+  },
+  review: {
+    slug: "peerReview", label: { en: "Peer review", es: "Revisión por pares" },
+    desc: "Journals and conferences you review for.",
+    fields: [KEY_FIELD,
+      { name: "venue", type: "text", req: true },
+      { name: "role", type: "enum", req: true, values: ["reviewer", "editor", "guest-editor"] },
+      { name: "period", type: "period", req: true },
+      CONF_FIELD],
+  },
+  outreach: {
+    slug: "outreach", label: { en: "Outreach", es: "Extensión" },
+    desc: "Science communication, extension projects, public talks.",
+    fields: [KEY_FIELD,
+      { name: "title", type: "bilingual", req: true },
+      { name: "audience", type: "bilingual", req: false },
+      { name: "organizer", type: "text", req: true },
+      { name: "period", type: "period", req: true },
+      CONF_FIELD],
+  },
+  blank: {
+    slug: "newCategory", label: { en: "", es: "" },
+    desc: "",
+    fields: [KEY_FIELD, { name: "title", type: "bilingual", req: true }, CONF_FIELD],
+  },
+};
+
+/* ------------------------------------------------------------- state -- */
+
+const clone = (x) => JSON.parse(JSON.stringify(x));
+
+/** Every category starts in the schema — that is the repo as it stands. */
+const baseline = BUILTIN.map((c, i) => ({ ...clone(c), on: true, order: i, isNew: false }));
+let working = clone(baseline);
+
+let selected = "fellowships";
+let ledgerView = "impact";
+let drafting = null;    // in-progress new category
+let dragFrom = null;
+
+const $ = (s) => document.querySelector(s);
+const byId = (list, slug) => list.find((c) => c.slug === slug);
+const cur = () => byId(working, selected);
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function frag(...nodes) {
+  const f = document.createDocumentFragment();
+  for (const n of nodes) if (n) f.append(n);
+  return f;
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (t.hidden = true), 2600);
+}
+
+const pascal = (s) => s.replace(/(^|[^a-zA-Z0-9])([a-zA-Z0-9])/g, (_, __, c) => c.toUpperCase());
+const snake  = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+const plural = (n) => (n === 1 ? "" : "s");
+
+/** The Zod export name each collection actually has in src/schema.ts. */
+const SCHEMA_NAME = {
+  summary: "SummaryBlock", positions: "Position", appointments: "AcademicAppointment",
+  education: "Education", theses: "Thesis", fellowships: "Fellowship", courses: "Course",
+  certifications: "Certification", publications: "Publication", conferences: "ConferenceItem",
+  awards: "Award", supervision: "Supervision", skills: "SkillGroup",
+  contact: "ContactPoint", links: "Link", profile: "Profile", metrics: "Metrics",
+};
+/** New categories get a plain singular: grants -> Grant, patents -> Patent. */
+const schemaName = (slug) => SCHEMA_NAME[slug] ?? pascal(slug.replace(/ies$/, "y").replace(/s$/, ""));
+
+/* --------------------------------------------------------------- diff -- */
+
+/** Everything that has changed against the schema on disk. */
+function computeDiff() {
+  const changes = [];
+
+  for (const c of working) {
+    const b = byId(baseline, c.slug);
+
+    if (!b) {
+      changes.push({ kind: "add-cat", slug: c.slug, text: `category <code>${c.slug}</code>`, extra: `${c.fields.length} fields` });
+      continue;
+    }
+    if (b.on && !c.on) changes.push({ kind: "del-cat", slug: c.slug, text: `category <code>${c.slug}</code>`, extra: "out of the schema" });
+    if (!b.on && c.on) changes.push({ kind: "add-cat", slug: c.slug, text: `category <code>${c.slug}</code>`, extra: "back in the schema" });
+
+    if (c.label.en !== b.label.en || c.label.es !== b.label.es) {
+      changes.push({ kind: "mod-cat", slug: c.slug, text: `<code>${c.slug}</code> heading`, extra: `“${c.label.en || "—"}” / “${c.label.es || "—"}”` });
+    }
+
+    for (const f of c.fields) {
+      const bf = b.fields.find((x) => x.name === f.name);
+      if (!bf) {
+        changes.push({ kind: "add-field", slug: c.slug, text: `<code>${c.slug}.${f.name}</code>`, extra: `${TYPES[f.type].label}, ${f.req ? "required" : "optional"}` });
+        continue;
+      }
+      if (bf.type !== f.type) changes.push({ kind: "mod-field", slug: c.slug, text: `<code>${c.slug}.${f.name}</code>`, extra: `${TYPES[bf.type].label} → ${TYPES[f.type].label}` });
+      else if (bf.req !== f.req) changes.push({ kind: "mod-field", slug: c.slug, text: `<code>${c.slug}.${f.name}</code>`, extra: f.req ? "optional → required" : "required → optional" });
+      else if (JSON.stringify(bf.values || []) !== JSON.stringify(f.values || [])) {
+        changes.push({ kind: "mod-field", slug: c.slug, text: `<code>${c.slug}.${f.name}</code>`, extra: `allowed values now ${(f.values || []).join(", ") || "—"}` });
+      }
+    }
+    for (const bf of b.fields) {
+      if (!c.fields.find((x) => x.name === bf.name)) {
+        changes.push({ kind: "del-field", slug: c.slug, text: `<code>${c.slug}.${bf.name}</code>`, extra: "removed" });
+      }
+    }
+  }
+
+  // Compare the sequence over the categories present and on in *both*, so that
+  // adding or dropping one is not also reported as a reorder.
+  const inBoth = (slug) => {
+    const b = byId(baseline, slug);
+    const w = byId(working, slug);
+    return b && w && b.on && w.on && b.kind === "collection";
+  };
+  const oldOrder = baseline.filter((c) => inBoth(c.slug)).map((c) => c.slug);
+  const newOrder = working.filter((c) => inBoth(c.slug)).map((c) => c.slug);
+  if (oldOrder.join() !== newOrder.join()) {
+    changes.push({ kind: "mod-cat", slug: null, text: "export order", extra: "sections reordered" });
+  }
+
+  return changes;
+}
+
+/** What those changes do to the data, the questions and the rest of the repo. */
+function computeImpact(diff) {
+  const out = [];
+  const on = (slug) => { const c = byId(working, slug); return c && c.on; };
+
+  for (const c of working) {
+    const b = byId(baseline, c.slug);
+
+    /* dropped a category that sources actually feed */
+    if (b && b.on && !c.on) {
+      const rec = RECORDS[c.slug];
+      if (rec) {
+        const files = Object.keys(rec.by).length;
+        out.push({ sev: "warn", html:
+          `<b>${rec.total} <code>${c.slug}</code> record${plural(rec.total)} parked.</b> They stay in ${files} source file${plural(files)} — nothing is deleted. Turn the category back on and they return.` });
+      }
+      const q = QUESTIONS[c.slug];
+      if (q) out.push({ sev: "plain", html: `<b>${q} open question${plural(q)}</b> under <code>${c.slug}/</code> go dormant. Their answers stay in <code>decisions.json</code>.` });
+      const e = ERRORS[c.slug];
+      if (e) out.push({ sev: "ok", html: `<b>${e} build error${plural(e)}</b> under <code>${c.slug}/</code> stop blocking the build.` });
+    }
+
+    /* brand new category with nothing to put in it */
+    if (!b && c.on) {
+      out.push({ sev: "info", html:
+        `<code>${c.slug}</code> has <b>no records yet</b>. It exports as <code>[]</code> until a source file contributes one with <code>"collection": "${c.slug}"</code>.` });
+      out.push({ sev: "warn", html:
+        `<code>ui/app.js</code> has <b>no preview section</b> for <code>${c.slug}</code>. It validates and exports, but the Preview tab will not render it until one is written.` });
+      const bi = c.fields.filter((f) => f.type === "bilingual").length;
+      if (bi) out.push({ sev: "plain", html:
+        `${bi} bilingual field${plural(bi)} means <b>every ${c.slug} record needs both <code>en</code> and <code>es</code></b>. Missing halves become build errors, not warnings.` });
+    }
+
+    /* required field added where records already exist */
+    if (b && c.on) {
+      for (const f of c.fields) {
+        if (!f.req || b.fields.find((x) => x.name === f.name)) continue;
+        const rec = RECORDS[c.slug];
+        if (rec) out.push({ sev: "warn", html:
+          `<code>${f.name}</code> is required, and none of the ${rec.total} existing <code>${c.slug}</code> record${plural(rec.total)} supply it. <b>The build fails</b> until a source does.` });
+      }
+      for (const bf of b.fields) {
+        if (c.fields.find((x) => x.name === bf.name)) continue;
+        out.push({ sev: "plain", html:
+          `Decisions recorded at <code>${c.slug}/*/${bf.name}</code> go dormant. They are kept, not dropped.` });
+      }
+    }
+  }
+
+  /* derived metrics whose input collection left */
+  const metrics = byId(working, "metrics");
+  if (metrics && metrics.on) {
+    for (const f of metrics.fields) {
+      if (f.derivedFrom && !on(f.derivedFrom)) {
+        out.push({ sev: "error", html:
+          `<code>metrics.${f.name}</code> is computed from <code>${f.derivedFrom}</code> in <code>src/merge.ts</code>. That category is out, so the number <b>has nothing to count</b> — drop the metric too, or make it declared.` });
+      }
+    }
+    /* grants counters with a grants category now available */
+    const grants = working.find((c) => c.slug === "grants" && c.on);
+    if (grants) out.push({ sev: "ok", html:
+      `<code>metrics.grantsAsLead</code> and <code>grantsAsParticipant</code> are declared numbers today. With a <code>grants</code> category they <b>could be derived</b> instead, and cross-checked against the sworn grid.` });
+  }
+
+  return out;
+}
+
+/** Which files a build would rewrite, and which need a human. */
+function filesTouched(diff) {
+  if (!diff.length) return [];
+  const newEnums = working.flatMap((c) =>
+    c.isNew ? c.fields.filter((f) => f.type === "enum").map((f) => pascal(f.name)) : []);
+  const files = [
+    { path: "src/schema.ts", note: "you edit — this is the spec", manual: true },
+    { path: "out/cv.schema.json", note: "derived by npm run build" },
+    { path: "out/cv.json", note: "derived" },
+    { path: "out/cv.ts", note: "derived" },
+    { path: "out/provenance.json", note: "derived" },
+    { path: "out/report.md", note: "derived" },
+    { path: "generated/cv_schema.rs", note: "regenerate by hand", manual: true },
+  ];
+  if (newEnums.length) files.push({ path: "generated/shared.rs", note: `+${newEnums.length} enum${plural(newEnums.length)}`, manual: true });
+  if (working.some((c) => c.isNew && c.on)) files.push({ path: "ui/app.js", note: "needs a preview section", manual: true });
+  if (diff.some((d) => d.kind === "del-cat")) files.push({ path: "src/merge.ts", note: "sort order + metrics", manual: true });
+  return files;
+}
+
+/* ------------------------------------------------------------ codegen -- */
+
+function zodType(f, cat) {
+  if (f.type === "enum") return `z.enum([${(f.values || []).map((v) => `"${v}"`).join(", ")}])`;
+  if (f.type === "record") return `z.object({ ${(f.sub || []).map((s) => `${s.name}: ${zodType(s, cat)}${s.req ? "" : ".optional()"}`).join(", ")} })`;
+  if (f.type === "record-list") return `z.array(\n    z.object({\n${(f.sub || []).map((s) => `      ${s.name}: ${zodType(s, cat)}${s.req ? "" : ".optional()"},`).join("\n")}\n    }),\n  )`;
+  return TYPES[f.type].zod;
+}
+
+function genZod() {
+  const live = working.filter((c) => c.on);
+  const lines = [];
+  lines.push("// src/schema.ts — as this page would leave it");
+  lines.push("");
+  for (const c of live) {
+    const name = schemaName(c.slug);
+    if (c.isNew) lines.push(`/** ${c.desc || c.slug} */`);
+    lines.push(`export const ${name} = z.object({`);
+    for (const f of c.fields) {
+      if (f.sourceOnly) continue;
+      lines.push(`  ${f.name}: ${zodType(f, c)}${f.req ? "" : ".optional()"},`);
+    }
+    lines.push("});");
+    lines.push("");
+  }
+  lines.push("export const CV = z.object({");
+  lines.push('  schemaVersion: z.literal("1.0.0"),');
+  lines.push("  generatedAt: z.string(),");
+  for (const c of live) {
+    const name = schemaName(c.slug);
+    lines.push(`  ${c.slug}: ${c.kind === "singleton" ? name : `z.array(${name})`},`);
+  }
+  lines.push("});");
+  lines.push("");
+  lines.push("export const COLLECTIONS = {");
+  for (const c of live.filter((x) => x.kind === "collection")) {
+    lines.push(`  ${c.slug}: ${schemaName(c.slug)},`);
+  }
+  lines.push("} as const;");
+  return lines.join("\n");
+}
+
+function jsonType(f) {
+  if (f.type === "enum") return { enum: f.values || [] };
+  if (f.type === "record" || f.type === "record-list") {
+    const props = {};
+    for (const s of f.sub || []) props[s.name] = jsonType(s);
+    const obj = { type: "object", properties: props, required: (f.sub || []).filter((s) => s.req).map((s) => s.name) };
+    return f.type === "record-list" ? { type: "array", items: obj } : obj;
+  }
+  return TYPES[f.type].json;
+}
+
+function genJSON() {
+  const live = working.filter((c) => c.on);
+  const defs = {};
+  const props = { schemaVersion: { const: "1.0.0" }, generatedAt: { type: "string" } };
+  for (const c of live) {
+    const name = schemaName(c.slug);
+    const p = {};
+    for (const f of c.fields) { if (!f.sourceOnly) p[f.name] = jsonType(f); }
+    defs[name] = { type: "object", properties: p, required: c.fields.filter((f) => f.req && !f.sourceOnly).map((f) => f.name), additionalProperties: false };
+    props[c.slug] = c.kind === "singleton" ? { $ref: `#/$defs/${name}` } : { type: "array", items: { $ref: `#/$defs/${name}` } };
+  }
+  const doc = {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    type: "object",
+    properties: props,
+    required: ["schemaVersion", "generatedAt", ...live.map((c) => c.slug)],
+    additionalProperties: false,
+    $defs: defs,
+  };
+  return "// out/cv.schema.json — generated by npm run build\n\n" + JSON.stringify(doc, null, 2);
+}
+
+function rustType(f) {
+  if (f.type === "enum") return pascal(f.name);
+  if (f.type === "record") return pascal(f.name);
+  if (f.type === "record-list") return `Vec<${pascal(f.name)}>`;
+  return TYPES[f.type].rust;
+}
+
+function genRust() {
+  const live = working.filter((c) => c.on);
+  const lines = ["//! Generated by json-schema-rs. Do not edit manually.", "", "use serde::{Deserialize, Serialize};", ""];
+  for (const c of live) {
+    lines.push("#[derive(Debug, Clone, Serialize, Deserialize, json_schema_rs_macro::ToJsonSchema)]");
+    lines.push("#[serde(deny_unknown_fields)]");
+    lines.push(`pub struct ${pascal(c.slug)} {`);
+    const sorted = c.fields.filter((f) => !f.sourceOnly).slice().sort((a, b) => (a.name < b.name ? -1 : 1));
+    for (const f of sorted) {
+      const sn = snake(f.name);
+      if (sn !== f.name) lines.push(`    #[serde(rename = "${f.name}")]`);
+      if (f.type === "partial-date") lines.push('    #[json_schema(pattern = "^\\\\d{4}(-\\\\d{2}(-\\\\d{2})?)?$")]');
+      const t = rustType(f);
+      lines.push(`    pub ${sn}: ${f.req ? t : `Option<${t}>`},`);
+    }
+    lines.push("}");
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+function highlight(code, lang) {
+  const esc = code.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const newSlugs = working.filter((c) => c.isNew && c.on).map((c) => c.slug);
+  let out = esc
+    .replace(/^(\/\/.*|\/\*\*.*|!.*)$/gm, '<span class="c">$&</span>')
+    .replace(/\b(export const|z\.object|z\.array|pub struct|pub|as const)\b/g, '<span class="k">$&</span>');
+  for (const s of newSlugs) {
+    out = out.replace(new RegExp(`\\b(${s}|${pascal(s)})\\b`, "g"), "<mark>$&</mark>");
+  }
+  return out;
+}
+
+/* -------------------------------------------------------------- render -- */
+
+function render() {
+  renderRail();
+  renderCenter();
+  renderLedger();
+  renderBar();
+}
+
+function renderBar() {
+  const diff = computeDiff();
+  const st = $("#status");
+  st.textContent = diff.length ? `${diff.length} pending change${plural(diff.length)}` : "matches src/schema.ts";
+  st.classList.toggle("is-dirty", diff.length > 0);
+  $("#revert").disabled = diff.length === 0;
+  $("#apply").disabled = diff.length === 0;
+
+  const live = working.filter((c) => c.on);
+  const recs = live.reduce((n, c) => n + (RECORDS[c.slug] ? RECORDS[c.slug].total : 0), 0);
+  const qs = live.reduce((n, c) => n + (QUESTIONS[c.slug] || 0), 0);
+  $("#foot-summary").textContent =
+    `${live.filter((c) => c.kind === "collection").length} collections · ${live.filter((c) => c.kind === "singleton").length} singletons · ${recs} records · ${qs} open questions`;
+}
+
+function sourceDots(slug) {
+  const wrap = el("span", "dots");
+  const by = (RECORDS[slug] || { by: {} }).by;
+  for (const s of SOURCES) {
+    const d = el("span", "dot");
+    if (by[s.id]) { d.classList.add("is-on"); if (s.draft) d.classList.add("is-draft"); }
+    d.title = by[s.id] ? `${s.label} — ${by[s.id]} record${plural(by[s.id])}` : `${s.label} — nothing`;
+    wrap.append(d);
+  }
+  return wrap;
+}
+
+function catRow(c) {
+  const li = el("li", "cat");
+  li.dataset.slug = c.slug;
+  if (c.slug === selected && !drafting) li.classList.add("is-active");
+  if (!c.on) li.classList.add("is-off");
+  if (c.isNew) li.classList.add("is-new");
+  if (c.locked || c.kind === "singleton") li.classList.add("is-locked");
+  li.tabIndex = 0;
+  li.setAttribute("role", "option");
+  li.setAttribute("aria-selected", String(c.slug === selected));
+
+  const grip = el("span", "grip", "⣿");
+  grip.setAttribute("aria-hidden", "true");
+  if (c.kind === "collection" && c.on) {
+    li.draggable = true;
+    grip.title = "Drag to reorder — this is the export order";
+  }
+
+  const box = el("input", "cat-toggle");
+  box.type = "checkbox";
+  box.checked = c.on;
+  box.disabled = Boolean(c.locked);
+  box.title = c.locked ? "profile is required — the export has no meaning without it" : "In or out of your CV";
+  box.setAttribute("aria-label", `${c.slug} in your CV`);
+  box.onclick = (e) => { e.stopPropagation(); toggle(c.slug); };
+
+  const main = el("span", "cat-main");
+  main.append(el("span", "cat-name", c.slug));
+  const sub = el("span", "cat-sub");
+  const n = RECORDS[c.slug] ? RECORDS[c.slug].total : 0;
+  sub.append(el("span", "count", c.isNew ? "no records" : `${n} record${plural(n)}`));
+  sub.append(sourceDots(c.slug));
+  main.append(sub);
+
+  const end = el("span", "cat-end");
+  if (c.kind === "singleton") end.append(el("span", "chip-derived", "1 of"));
+  const q = QUESTIONS[c.slug];
+  if (q && c.on) {
+    const b = el("span", "qbadge", String(q));
+    b.title = `${q} open question${plural(q)}`;
+    end.append(b);
+  }
+
+  li.append(grip, box, main, end);
+  li.onclick = () => { drafting = null; selected = c.slug; render(); };
+
+  /* drag to reorder — vertical order is export order */
+  li.addEventListener("dragstart", (e) => {
+    dragFrom = c.slug;
+    li.classList.add("is-drag");
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", c.slug);
+  });
+  li.addEventListener("dragend", () => { dragFrom = null; render(); });
+  li.addEventListener("dragover", (e) => {
+    if (!dragFrom || dragFrom === c.slug || c.kind !== "collection") return;
+    e.preventDefault();
+    li.classList.add("is-over");
+  });
+  li.addEventListener("dragleave", () => li.classList.remove("is-over"));
+  li.addEventListener("drop", (e) => {
+    e.preventDefault();
+    if (dragFrom && dragFrom !== c.slug) moveBefore(dragFrom, c.slug);
+  });
+  return li;
+}
+
+function renderRail() {
+  const rail = $("#rail");
+  rail.replaceChildren();
+
+  const groups = [
+    { key: "on",  title: "In your CV", note: "order = export order",
+      items: working.filter((c) => c.on && c.kind === "collection") },
+    { key: "one", title: "Singletons", note: "one record each",
+      items: working.filter((c) => c.on && c.kind === "singleton") },
+    { key: "off", title: "Not in your CV", note: "records kept, not deleted",
+      items: working.filter((c) => !c.on) },
+  ];
+
+  for (const g of groups) {
+    if (!g.items.length) continue;
+    const head = el("div", "group-head");
+    head.append(el("span", "eyebrow", g.title), el("span", "group-note", g.note));
+    rail.append(head);
+    const ul = el("ul", "cats");
+    ul.setAttribute("role", "listbox");
+    for (const c of g.items) ul.append(catRow(c));
+    rail.append(ul);
+  }
+}
+
+/* ------------------------------------------------------------ detail -- */
+
+function fieldRow(cat, f, isSub, parent) {
+  const rows = [];
+  const row = el("div", "row" + (f.system ? " is-system" : "") + (isSub ? " is-sub" : ""));
+
+  const name = el("span", "row-name");
+  if (f.system || cat.kind === "singleton" || isSub) {
+    name.append(el("span", "txt", f.name));
+  } else {
+    const inp = el("input", "mono-in");
+    inp.type = "text";
+    inp.value = f.name;
+    inp.setAttribute("aria-label", "Field name");
+    inp.onchange = () => { f.name = inp.value.trim() || f.name; render(); };
+    name.append(inp);
+  }
+  if (f.system) name.append(el("span", "tag", "system"));
+  if (f.derivedFrom) name.append(el("span", "tag info", "derived"));
+  if (f.declared) name.append(el("span", "tag", "declared"));
+  if (!f.system && !isSub && cat.kind === "collection" && !byId(baseline, cat.slug)?.fields.find((x) => x.name === f.name)) {
+    name.append(el("span", "tag ok", "new"));
+  }
+  row.append(name);
+
+  const type = el("div", "row-type");
+  if (f.system || f.derivedFrom || f.declared) {
+    type.textContent = TYPES[f.type].label;
+  } else {
+    const sel = el("select");
+    sel.setAttribute("aria-label", "Field type");
+    for (const [k, v] of Object.entries(TYPES)) {
+      // Confidence and Visibility are project-specific unions; offer them only
+      // where one is already in use, so the select can always show the truth.
+      if ((k === "confidence" || k === "visibility") && k !== f.type) continue;
+      const o = el("option", null, v.label);
+      o.value = k;
+      if (k === f.type) o.selected = true;
+      sel.append(o);
+    }
+    sel.onchange = () => {
+      f.type = sel.value;
+      if (f.type === "enum" && !f.values) f.values = ["one", "two"];
+      if ((f.type === "record" || f.type === "record-list") && !f.sub) f.sub = [{ name: "name", type: "text", req: true }];
+      render();
+    };
+    type.append(sel);
+  }
+  row.append(type);
+
+  const req = el("label", "row-req");
+  const rbox = el("input");
+  rbox.type = "checkbox";
+  rbox.checked = f.req;
+  rbox.disabled = Boolean(f.system);
+  rbox.onchange = () => { f.req = rbox.checked; render(); };
+  req.append(rbox, el("span", null, "required"));
+  row.append(req);
+
+  const x = el("button", "x", "×");
+  x.title = `Remove ${f.name}`;
+  x.setAttribute("aria-label", `Remove ${f.name}`);
+  x.disabled = Boolean(f.system);
+  x.onclick = () => {
+    const list = isSub ? parent.sub : cat.fields;
+    list.splice(list.indexOf(f), 1);
+    render();
+  };
+  row.append(x);
+
+  if (f.type === "enum" && !f.derivedFrom) {
+    const wrap = el("div", "row-enum");
+    const inp = el("input", "mono-in");
+    inp.type = "text";
+    inp.value = (f.values || []).join(", ");
+    inp.setAttribute("aria-label", `Allowed values for ${f.name}`);
+    inp.onchange = () => {
+      f.values = inp.value.split(",").map((s) => s.trim()).filter(Boolean);
+      render();
+    };
+    wrap.append(inp);
+    row.append(wrap);
+  }
+
+  if (f.derivedFrom) {
+    const dep = byId(working, f.derivedFrom);
+    const broken = !dep || !dep.on;
+    const d = el("div", "row-derived" + (broken ? " is-broken" : ""));
+    d.textContent = broken
+      ? `counts ${f.derivedFrom} — that category is out, so this has nothing to count`
+      : `counted from ${f.derivedFrom} in src/merge.ts`;
+    row.append(d);
+  }
+  if (f.system && f.system.length > 12) row.title = f.system;
+
+  rows.push(row);
+  if (f.sub) for (const s of f.sub) rows.push(...fieldRow(cat, s, true, f));
+  return rows;
+}
+
+function renderCenter() {
+  const c = $("#center");
+  c.replaceChildren();
+  if (drafting) { c.append(draftPane()); return; }
+
+  const cat = cur();
+  if (!cat) {
+    const e = el("div", "empty");
+    e.append(el("h2", null, "Nothing selected"));
+    e.append(el("p", null, "Pick a category on the left, or start a new one."));
+    c.append(e);
+    return;
+  }
+
+  const wrap = el("div", "detail");
+
+  /* head */
+  const head = el("div", "d-head");
+  const titleRow = el("div", "d-title-row");
+  titleRow.append(el("span", "d-slug", cat.slug));
+  titleRow.append(el("span", "d-kind", cat.kind === "singleton" ? "singleton" : "collection"));
+  if (!cat.on) titleRow.append(el("span", "tag warn", "not in your CV"));
+  if (cat.isNew) titleRow.append(el("span", "tag accent", "new"));
+  const acts = el("div", "d-actions");
+  if (!cat.locked) {
+    const t = el("button", "btn btn-sm", cat.on ? "Take out of CV" : "Put in CV");
+    t.onclick = () => toggle(cat.slug);
+    acts.append(t);
+  }
+  if (cat.isNew) {
+    const d = el("button", "btn btn-sm btn-danger", "Discard");
+    d.onclick = () => {
+      working.splice(working.indexOf(cat), 1);
+      selected = working[0].slug;
+      render();
+      toast(`Discarded ${cat.slug}`);
+    };
+    acts.append(d);
+  }
+  titleRow.append(acts);
+  head.append(titleRow);
+  if (cat.desc) head.append(el("p", "d-desc", cat.desc));
+  wrap.append(head);
+
+  /* facts */
+  const facts = el("div", "facts");
+  const mk = (n, l, warn) => {
+    const f = el("div", "fact" + (warn ? " is-warn" : ""));
+    f.append(el("b", null, String(n)), el("span", null, l));
+    return f;
+  };
+  const rec = RECORDS[cat.slug];
+  facts.append(mk(rec ? rec.total : 0, cat.kind === "singleton" ? "record" : "records"));
+  facts.append(mk(cat.fields.filter((f) => !f.sourceOnly).length, "fields"));
+  facts.append(mk(rec ? Object.keys(rec.by).length : 0, "sources"));
+  if (QUESTIONS[cat.slug]) facts.append(mk(QUESTIONS[cat.slug], "open questions", true));
+  if (ERRORS[cat.slug]) facts.append(mk(ERRORS[cat.slug], "build errors", true));
+  wrap.append(facts);
+
+  /* heading labels */
+  const lb = el("div", "block");
+  const lbh = el("div", "block-head");
+  lbh.append(el("span", "eyebrow", "Section heading"));
+  lbh.append(el("span", "grow"));
+  lbh.append(el("span", "quiet", "shown in Preview and on the site"));
+  lb.append(lbh);
+  const labels = el("div", "labels");
+  for (const lang of ["en", "es"]) {
+    const l = el("label", "field-label");
+    l.append(el("span", null, lang === "en" ? "English" : "Español"));
+    const inp = el("input");
+    inp.type = "text";
+    inp.value = cat.label[lang];
+    inp.placeholder = lang === "en" ? "Grants" : "Subsidios";
+    inp.onchange = () => { cat.label[lang] = inp.value; render(); };
+    l.append(inp);
+    labels.append(l);
+  }
+  lb.append(labels);
+  wrap.append(lb);
+
+  /* fields */
+  const fb = el("div", "block");
+  const fbh = el("div", "block-head");
+  fbh.append(el("span", "eyebrow", "Fields"));
+  fbh.append(el("span", "grow"));
+  const addF = el("button", "btn btn-sm", "+ Add field");
+  addF.onclick = () => {
+    let n = 1;
+    while (cat.fields.find((f) => f.name === `field${n}`)) n++;
+    const conf = cat.fields.findIndex((f) => f.type === "confidence");
+    const f = { name: `field${n}`, type: "text", req: false };
+    if (conf >= 0) cat.fields.splice(conf, 0, f); else cat.fields.push(f);
+    render();
+  };
+  fbh.append(addF);
+  fb.append(fbh);
+  const rows = el("div", "rows");
+  for (const f of cat.fields) for (const r of fieldRow(cat, f, false, null)) rows.append(r);
+  fb.append(rows);
+  wrap.append(fb);
+
+  if (cat.fields.some((f) => f.type === "bilingual")) {
+    wrap.append(el("p", "note",
+      "Bilingual fields require both en and es. The site serves English at / and Spanish at /es and its Text struct has no fallback, so a half-translated field is a build error rather than a warning."));
+  }
+
+  /* source coverage */
+  const sb = el("div", "block");
+  const sbh = el("div", "block-head");
+  sbh.append(el("span", "eyebrow", "Who supplies this"));
+  sbh.append(el("span", "grow"));
+  sbh.append(el("span", "quiet", "priority order"));
+  sb.append(sbh);
+  const srcs = el("div", "srcs");
+  for (const s of SOURCES) {
+    const n = rec ? rec.by[s.id] || 0 : 0;
+    const r = el("div", "src" + (n ? "" : " is-off"));
+    const d = el("span", "dot");
+    if (n) { d.classList.add("is-on"); if (s.draft) d.classList.add("is-draft"); }
+    r.append(d, el("span", "src-name", s.short), el("span", "src-label", s.label + (s.draft ? " · drafted here" : "")));
+    r.append(el("span", "src-n", n ? `${n} record${plural(n)}` : "—"));
+    srcs.append(r);
+  }
+  sb.append(srcs);
+  if (cat.isNew) {
+    sb.append(el("p", "note is-accent",
+      `No source feeds ${cat.slug} yet. Add records to a file in sources/ with "collection": "${cat.slug}" and a stable key, then run npm run reconcile.`));
+  }
+  wrap.append(sb);
+
+  c.append(wrap);
+}
+
+function draftPane() {
+  const wrap = el("div", "detail");
+  const head = el("div", "d-head");
+  const tr = el("div", "d-title-row");
+  tr.append(el("span", "d-slug", "New category"));
+  const acts = el("div", "d-actions");
+  const cancel = el("button", "btn btn-sm btn-ghost", "Cancel");
+  cancel.onclick = () => { drafting = null; render(); };
+  acts.append(cancel);
+  tr.append(acts);
+  head.append(tr);
+  head.append(el("p", "d-desc", "Start from something close, or from blank. You can rename every field afterwards."));
+  wrap.append(head);
+
+  const tb = el("div", "block");
+  const tbh = el("div", "block-head");
+  tbh.append(el("span", "eyebrow", "Start from"));
+  tb.append(tbh);
+  const grid = el("div", "tpl-grid");
+  for (const [k, t] of Object.entries(TEMPLATES)) {
+    const b = el("button", "tpl" + (drafting.tpl === k ? " is-on" : ""));
+    b.append(el("b", null, t.slug));
+    b.append(el("span", null, k === "blank" ? "key, one title, confidence" : `${t.fields.length} fields`));
+    b.onclick = () => {
+      drafting.tpl = k;
+      drafting.slug = t.slug;
+      drafting.label = { ...t.label };
+      render();
+    };
+    grid.append(b);
+  }
+  tb.append(grid);
+  wrap.append(tb);
+
+  const t = TEMPLATES[drafting.tpl];
+  const nb = el("div", "block");
+  const nbh = el("div", "block-head");
+  nbh.append(el("span", "eyebrow", "Name it"));
+  nbh.append(el("span", "grow"));
+  nbh.append(el("span", "quiet", "the slug is the collection name in sources/"));
+  nb.append(nbh);
+  const labels = el("div", "labels");
+  const mkIn = (lbl, val, ph, on, mono) => {
+    const l = el("label", "field-label");
+    l.append(el("span", null, lbl));
+    const inp = el("input", mono ? "mono-in" : null);
+    inp.type = "text";
+    inp.value = val;
+    inp.placeholder = ph;
+    inp.oninput = () => on(inp.value);
+    l.append(inp);
+    return l;
+  };
+  labels.append(mkIn("Slug", drafting.slug, "grants", (v) => { drafting.slug = v.trim(); renderBar(); }, true));
+  labels.append(mkIn("English heading", drafting.label.en, "Grants", (v) => (drafting.label.en = v)));
+  labels.append(mkIn("Spanish heading", drafting.label.es, "Subsidios", (v) => (drafting.label.es = v)));
+  nb.append(labels);
+  wrap.append(nb);
+
+  const pb = el("div", "block");
+  const pbh = el("div", "block-head");
+  pbh.append(el("span", "eyebrow", "Fields it starts with"));
+  pb.append(pbh);
+  const rows = el("div", "rows");
+  for (const f of t.fields) {
+    const r = el("div", "row is-system");
+    const nm = el("span", "row-name");
+    nm.append(el("span", "txt", f.name));
+    if (f.system) nm.append(el("span", "tag", "system"));
+    r.append(nm, el("div", "row-type", TYPES[f.type].label), el("div", "row-req", f.req ? "required" : "optional"), el("span"));
+    rows.append(r);
+  }
+  pb.append(rows);
+  if (t.desc) pb.append(el("p", "note", t.desc));
+  wrap.append(pb);
+
+  const foot = el("div", "block");
+  const create = el("button", "btn btn-primary", `Create ${drafting.slug || "category"}`);
+  create.disabled = !drafting.slug || Boolean(byId(working, drafting.slug));
+  if (byId(working, drafting.slug)) {
+    foot.append(el("p", "note", `There is already a category called ${drafting.slug}. Pick another slug.`));
+  }
+  create.onclick = () => {
+    const cat = {
+      slug: drafting.slug,
+      kind: "collection",
+      label: { ...drafting.label },
+      desc: t.desc,
+      fields: clone(t.fields),
+      on: true,
+      isNew: true,
+    };
+    const lastColl = working.map((x) => x.kind).lastIndexOf("collection");
+    working.splice(lastColl + 1, 0, cat);
+    selected = cat.slug;
+    drafting = null;
+    ledgerView = "impact";
+    render();
+    toast(`${cat.slug} added — see what it changes on the right`);
+  };
+  foot.append(create);
+  wrap.append(foot);
+  return wrap;
+}
+
+/* ------------------------------------------------------------ ledger -- */
+
+function renderLedger() {
+  const l = $("#ledger");
+  l.replaceChildren();
+  for (const b of document.querySelectorAll("#led-tabs .seg-btn")) {
+    b.classList.toggle("is-active", b.dataset.view === ledgerView);
+  }
+
+  if (ledgerView !== "impact") {
+    const code = ledgerView === "zod" ? genZod() : ledgerView === "json" ? genJSON() : genRust();
+    const box = el("div", "ledger");
+    const pre = el("pre", "code");
+    pre.innerHTML = highlight(code, ledgerView);
+    box.append(pre);
+    l.append(box);
+    return;
+  }
+
+  const diff = computeDiff();
+  const impact = computeImpact(diff);
+  const files = filesTouched(diff);
+  const box = el("div", "ledger");
+
+  if (!diff.length) {
+    const b = el("div", "led-block");
+    b.append(el("span", "eyebrow", "No pending changes"));
+    b.append(el("p", "quiet",
+      "This matches src/schema.ts on disk. Take a category out, reorder one, or add a new one — everything that would change shows up here as you go."));
+    box.append(b);
+    l.append(box);
+    return;
+  }
+
+  const cb = el("div", "led-block");
+  cb.append(el("span", "eyebrow", `Schema diff · ${diff.length}`));
+  for (const d of diff) {
+    const sign = d.kind.startsWith("add") ? "+" : d.kind.startsWith("del") ? "−" : "~";
+    const cls = d.kind.startsWith("add") ? "add" : d.kind.startsWith("del") ? "del" : "mod";
+    const row = el("div", `change ${cls}`);
+    row.append(el("span", "sign", sign));
+    const txt = el("span");
+    txt.innerHTML = `${d.text} <em>— ${d.extra}</em>`;
+    row.append(txt);
+    cb.append(row);
+  }
+  box.append(cb);
+
+  if (impact.length) {
+    const ib = el("div", "led-block");
+    ib.append(el("span", "eyebrow", "What that does"));
+    const order = { error: 0, warn: 1, info: 2, ok: 3, plain: 4 };
+    for (const i of impact.slice().sort((a, b) => order[a.sev] - order[b.sev])) {
+      const n = el("div", `impact ${i.sev === "plain" ? "" : i.sev}`);
+      n.innerHTML = i.html;
+      ib.append(n);
+    }
+    box.append(ib);
+  }
+
+  const fb = el("div", "led-block");
+  fb.append(el("span", "eyebrow", "Files this rewrites"));
+  const fl = el("div", "files");
+  for (const f of files) {
+    const r = el("div", "file" + (f.manual ? " is-manual" : ""));
+    r.append(el("span", "file-path", f.path), el("span", "file-note", f.note));
+    fl.append(r);
+  }
+  fb.append(fl);
+  fb.append(el("p", "quiet", "Amber paths are not derived from src/schema.ts — they need a hand."));
+  box.append(fb);
+
+  l.append(box);
+}
+
+/* -------------------------------------------------------------- edits -- */
+
+function toggle(slug) {
+  const c = byId(working, slug);
+  if (!c || c.locked) return;
+  c.on = !c.on;
+  selected = slug;
+  drafting = null;
+  render();
+  toast(c.on ? `${slug} is in your CV` : `${slug} taken out — ${RECORDS[slug] ? RECORDS[slug].total : 0} record(s) parked, not deleted`);
+}
+
+function moveBefore(fromSlug, toSlug) {
+  const from = working.findIndex((c) => c.slug === fromSlug);
+  const to = working.findIndex((c) => c.slug === toSlug);
+  if (from < 0 || to < 0) return;
+  const [item] = working.splice(from, 1);
+  working.splice(working.findIndex((c) => c.slug === toSlug), 0, item);
+  selected = fromSlug;
+  render();
+}
+
+function nudge(dir) {
+  const list = working.filter((c) => c.on && c.kind === "collection");
+  const i = list.findIndex((c) => c.slug === selected);
+  if (i < 0) return;
+  const j = i + dir;
+  if (j < 0 || j >= list.length) return;
+  const a = working.indexOf(list[i]);
+  const b = working.indexOf(list[j]);
+  [working[a], working[b]] = [working[b], working[a]];
+  render();
+}
+
+function step(dir) {
+  const visible = [
+    ...working.filter((c) => c.on && c.kind === "collection"),
+    ...working.filter((c) => c.on && c.kind === "singleton"),
+    ...working.filter((c) => !c.on),
+  ];
+  const i = visible.findIndex((c) => c.slug === selected);
+  const next = visible[Math.min(visible.length - 1, Math.max(0, i + dir))];
+  if (next) { drafting = null; selected = next.slug; render(); }
+}
+
+/* --------------------------------------------------------------- apply -- */
+
+function applyModal() {
+  const diff = computeDiff();
+  const scrim = el("div", "scrim");
+  const modal = el("div", "modal");
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+
+  const head = el("div", "modal-head");
+  head.append(el("h2", null, "Apply schema"));
+  head.append(el("p", null, `${diff.length} change${plural(diff.length)} · this is the patch that would go into src/schema.ts`));
+  modal.append(head);
+
+  const body = el("div", "modal-body");
+  const note = el("p", "note is-accent");
+  note.textContent = "Prototype: this writes nothing. Wiring it up means a POST /api/schema endpoint in src/serve.ts and a writer that regenerates src/schema.ts from this model.";
+  body.append(note);
+
+  const pre = el("pre", "code");
+  pre.innerHTML = highlight(genZod(), "zod");
+  body.append(pre);
+
+  const after = el("p", "quiet");
+  after.textContent = "Then: npm run build regenerates out/. generated/cv_schema.rs and any new preview section in ui/app.js still need a hand.";
+  body.append(after);
+  modal.append(body);
+
+  const foot = el("div", "modal-foot");
+  const copy = el("button", "btn", "Copy to clipboard");
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(genZod()); toast("Copied"); }
+    catch { toast("Could not reach the clipboard"); }
+  };
+  const close = el("button", "btn btn-primary", "Close");
+  close.onclick = () => scrim.remove();
+  foot.append(copy, el("span", "grow"), close);
+  modal.append(foot);
+
+  scrim.append(modal);
+  scrim.onclick = (e) => { if (e.target === scrim) scrim.remove(); };
+  document.body.append(scrim);
+  close.focus();
+}
+
+/* ---------------------------------------------------------------- wire -- */
+
+$("#add-cat").onclick = () => {
+  drafting = { tpl: "grants", slug: TEMPLATES.grants.slug, label: { ...TEMPLATES.grants.label } };
+  render();
+};
+
+$("#revert").onclick = () => {
+  working = clone(baseline);
+  drafting = null;
+  if (!byId(working, selected)) selected = "fellowships";
+  render();
+  toast("Back to src/schema.ts as it stands");
+};
+
+$("#apply").onclick = applyModal;
+
+for (const b of document.querySelectorAll("#led-tabs .seg-btn")) {
+  b.onclick = () => { ledgerView = b.dataset.view; renderLedger(); };
+}
+
+document.addEventListener("keydown", (e) => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+  if (typing || e.metaKey || e.ctrlKey) return;
+  if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+    e.preventDefault();
+    nudge(e.key === "ArrowUp" ? -1 : 1);
+    return;
+  }
+  if (e.key === "j" || e.key === "ArrowDown") { e.preventDefault(); step(1); }
+  else if (e.key === "k" || e.key === "ArrowUp") { e.preventDefault(); step(-1); }
+  else if (e.key === " ") { e.preventDefault(); toggle(selected); }
+  else if (e.key === "n") { e.preventDefault(); $("#add-cat").click(); }
+  else if (e.key === "Escape") {
+    const s = document.querySelector(".scrim");
+    if (s) s.remove(); else if (drafting) { drafting = null; render(); }
+  }
+});
+
+render();
+</script>
