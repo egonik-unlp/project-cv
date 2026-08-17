@@ -18,6 +18,8 @@ import { isRequiredPath, runPipeline, stripPrivate, writeOutputs } from "./pipel
 import { fingerprintFor } from "./merge.ts";
 import { describeAll } from "./describe.ts";
 import { project, viewsOf } from "./project.ts";
+import { DEFAULT_STYLE, languageOf, styleFor, toLatex, TYPEFACES } from "./latex.ts";
+import { availableEngines, LATEX_DIR, typeset } from "./typeset.ts";
 import { CUSTOM, OMIT } from "./model.ts";
 import type { Decision } from "./model.ts";
 import { DECISIONS_FILE, ROOT } from "./paths.ts";
@@ -31,6 +33,8 @@ const MIME: Record<string, string> = {
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".pdf": "application/pdf",
+  ".tex": "text/plain; charset=utf-8",
 };
 
 /**
@@ -120,6 +124,14 @@ function snapshot() {
     draftSources: [...drafts],
     // Field descriptors, so the editor can build controls from the schema.
     spec: describeAll(),
+    // What the Design tab needs: the styling of each view, the fallback for a
+    // view that has none, the faces on offer and whether a PDF is possible here.
+    styles: (built.data?.styles ?? []) as unknown[],
+    defaultStyle: DEFAULT_STYLE,
+    typefaces: Object.fromEntries(
+      Object.entries(TYPEFACES).map(([key, face]) => [key, { label: face.label, css: face.css }]),
+    ),
+    engines: availableEngines(),
     hidden: [...built.hiddenRecords],
     notes: Object.fromEntries(
       [...built.claims].flatMap(([path, list]) => {
@@ -158,10 +170,10 @@ function sendJSON(res: ServerResponse, status: number, body: unknown) {
   res.end(text);
 }
 
-function sendFile(res: ServerResponse, path: string) {
-  // Keep the served tree inside ui/ no matter what the request asked for.
+function sendFile(res: ServerResponse, path: string, root: string = UI_DIR) {
+  // Keep the served tree inside the one directory, whatever the request asked for.
   const resolved = normalize(path);
-  if (!resolved.startsWith(UI_DIR)) {
+  if (!resolved.startsWith(root)) {
     res.writeHead(403).end("forbidden");
     return;
   }
@@ -258,6 +270,38 @@ const server = createServer(async (req, res) => {
       return;
     }
 
+    /*
+     * Set several fields at once.
+     *
+     * One decision per field, exactly as `PUT /api/field` writes them — but one
+     * request and one pipeline run, which is what makes applying a whole preset
+     * feel like a single act rather than twenty.
+     */
+    if (route === "PUT /api/fields") {
+      const body = await readBody(req);
+      const fields = (body.fields ?? {}) as Record<string, unknown>;
+      const paths = Object.keys(fields);
+      if (paths.length === 0) {
+        sendJSON(res, 400, { error: "fields is required" });
+        return;
+      }
+      const built = runPipeline();
+      const decisions = readDecisions();
+      const now = new Date().toISOString();
+      for (const path of paths) {
+        decisions[path] = {
+          path,
+          source: CUSTOM,
+          value: fields[path],
+          fingerprint: fingerprintFor(built.claims, path),
+          decidedAt: now,
+        };
+      }
+      saveDecisions(decisions);
+      sendJSON(res, 200, snapshot());
+      return;
+    }
+
     /* Add an empty record; the editor fills it in field by field. */
     if (route === "POST /api/record") {
       const body = await readBody(req);
@@ -325,6 +369,97 @@ const server = createServer(async (req, res) => {
       }
       saveDecisions(decisions);
       sendJSON(res, 200, snapshot());
+      return;
+    }
+
+    /*
+     * The LaTeX source for one view.
+     *
+     * Generated from the same projection the Preview tab renders, so the two
+     * cannot disagree about what is on the CV — only about how it is set.
+     */
+    if (route === "GET /api/latex") {
+      const built = runPipeline();
+      if (!built.data) {
+        sendJSON(res, 409, { error: "the data does not validate", issues: built.issues });
+        return;
+      }
+      const key = url.searchParams.get("view") ?? "";
+      const projection = project(stripPrivate(built.data) as never, key);
+      if (!projection) {
+        sendJSON(res, 404, { error: `no view "${key}"` });
+        return;
+      }
+      const lang = url.searchParams.get("lang") === "es" ? "es" : url.searchParams.get("lang") === "en" ? "en" : languageOf(projection.view);
+      sendJSON(res, 200, {
+        view: key,
+        lang,
+        tex: toLatex(projection, styleFor(built.data.styles, key), lang),
+        engines: availableEngines(),
+      });
+      return;
+    }
+
+    /* Write out/latex/<view>.tex, and compile it when a TeX engine is around. */
+    if (route === "POST /api/latex") {
+      const body = await readBody(req);
+      const built = runPipeline();
+      if (!built.data) {
+        sendJSON(res, 409, { error: "the data does not validate", issues: built.issues });
+        return;
+      }
+      const key = String(body.view ?? "");
+      const projection = project(stripPrivate(built.data) as never, key);
+      if (!projection) {
+        sendJSON(res, 404, { error: `no view "${key}"` });
+        return;
+      }
+      const lang = body.lang === "es" ? "es" : body.lang === "en" ? "en" : languageOf(projection.view);
+      const source = toLatex(projection, styleFor(built.data.styles, key), lang);
+      const result = typeset(key, source, body.compile !== false);
+      sendJSON(res, 200, { ...result, tex: result.tex, source });
+      return;
+    }
+
+    /*
+     * Give a view a style record of its own.
+     *
+     * Seeded from `DEFAULT_STYLE`, as a set of ordinary `__custom__` decisions —
+     * the same thing any edit writes, so it can be reverted field by field.
+     */
+    if (route === "POST /api/style") {
+      const body = await readBody(req);
+      const view = String(body.view ?? "");
+      if (!view) {
+        sendJSON(res, 400, { error: "view is required" });
+        return;
+      }
+      const key = `${view}-style`;
+      const decisions = readDecisions();
+      delete decisions[`styles/${key}`];
+      for (const [field, value] of Object.entries({ view, ...DEFAULT_STYLE })) {
+        const path = `styles/${key}/${field}`;
+        decisions[path] = {
+          path,
+          source: CUSTOM,
+          value,
+          fingerprint: "manual",
+          decidedAt: new Date().toISOString(),
+        };
+      }
+      saveDecisions(decisions);
+      sendJSON(res, 200, snapshot());
+      return;
+    }
+
+    /* The compiled PDF, for the viewer in the Design tab. */
+    if (req.method === "GET" && url.pathname.startsWith("/pdf/")) {
+      const name = url.pathname.slice("/pdf/".length);
+      if (!/^[a-z0-9-]+\.pdf$/.test(name)) {
+        sendJSON(res, 400, { error: "not a PDF name" });
+        return;
+      }
+      sendFile(res, join(LATEX_DIR, name), LATEX_DIR);
       return;
     }
 

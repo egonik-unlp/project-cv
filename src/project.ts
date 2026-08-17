@@ -22,6 +22,8 @@ export type Projection = {
   schemaVersion: string;
   generatedAt: string;
   view: Data["views"][number];
+  /** How this view is typeset, when it has a style record of its own. */
+  style?: Data["styles"][number];
   profile: Data["profile"];
   contact: Data["contact"];
   links: Data["links"];
@@ -101,10 +103,13 @@ export function project(data: Data, viewKey: string, keepEmpty = false): Project
     .filter((s) => s.view === viewKey && s.visibility === "public")
     .sort((a, b) => a.order - b.order);
 
+  const style = data.styles?.find((s) => s.view === viewKey);
+
   const out: Record<string, unknown> = {
     schemaVersion: data.schemaVersion,
     generatedAt: data.generatedAt,
     view,
+    ...(style ? { style } : {}),
     profile: data.profile,
     contact: data.contact,
     links: data.links,

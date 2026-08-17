@@ -3,33 +3,54 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CV data — reconcile &amp; preview</title>
+    <title>CV data — reconcile, design &amp; preview</title>
     <link rel="stylesheet" href="/app.css" />
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>📄</text></svg>"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='7.5' y='2.5' width='13' height='17' rx='2.5' fill='none' stroke='%23b03052' stroke-opacity='.45' stroke-width='1.6'/%3E%3Crect x='3.5' y='4.5' width='13' height='17' rx='2.5' fill='white' stroke='%231b1b19' stroke-width='1.6'/%3E%3Crect x='6.5' y='8.4' width='5' height='1.7' rx='.85' fill='%23b03052'/%3E%3Crect x='6.5' y='12' width='7.5' height='1.5' rx='.75' fill='%231b1b19' fill-opacity='.35'/%3E%3Crect x='6.5' y='15.2' width='5.5' height='1.5' rx='.75' fill='%231b1b19' fill-opacity='.35'/%3E%3C/svg%3E"
     />
   </head>
   <body>
     <header class="bar">
-      <h1>CV data</h1>
+      <!-- One databank, several CVs read out of it — hence the sheet with more
+           behind it. Colours come from the theme, so the mark follows it. -->
+      <a class="brand" href="#reconcile" title="CV data — one databank, several CVs">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect class="logo-back" x="7.5" y="2.5" width="13" height="17" rx="2.5" />
+          <rect class="logo-front" x="3.5" y="4.5" width="13" height="17" rx="2.5" />
+          <rect class="logo-line is-accent" x="6.5" y="8.4" width="5" height="1.7" rx=".85" />
+          <rect class="logo-line" x="6.5" y="12" width="7.5" height="1.5" rx=".75" />
+          <rect class="logo-line" x="6.5" y="15.2" width="5.5" height="1.5" rx=".75" />
+        </svg>
+        <span class="brand-text">
+          <strong>CV data</strong>
+          <span class="brand-sub">databank</span>
+        </span>
+      </a>
+
+      <span class="bar-divider" aria-hidden="true"></span>
 
       <nav class="tabs" role="tablist">
         <button role="tab" class="tab is-active" data-tab="reconcile">Reconcile</button>
         <button role="tab" class="tab" data-tab="edit">Edit</button>
+        <button role="tab" class="tab" data-tab="design">Design</button>
         <button role="tab" class="tab" data-tab="preview">Preview</button>
       </nav>
 
       <div class="bar-end">
         <div class="view-picker">
-          <label for="view-select">View</label>
+          <label for="view-select">CV</label>
           <div class="select-wrap select-wrap-sm">
             <select id="view-select" class="input"></select>
           </div>
-          <button id="new-view" class="btn btn-quiet" title="Start another CV over the same databank">New CV</button>
+          <button id="new-view" class="btn btn-quiet" title="Start another CV over the same databank">New</button>
         </div>
+        <span class="bar-divider" aria-hidden="true"></span>
         <span id="status" class="pill"></span>
-        <button id="export" class="btn btn-primary">Write out/</button>
+        <button id="theme" class="btn btn-icon" title="Theme: follow the system"></button>
+        <button id="export" class="btn btn-primary" title="Regenerate out/ — JSON, schemas, LaTeX">
+          Write out/
+        </button>
       </div>
     </header>
 
@@ -53,6 +74,45 @@
           <nav class="nav-list" id="edit-nav"></nav>
         </aside>
         <div class="sheet" id="edit-sheet"></div>
+      </section>
+
+      <!-- --------------------------------------------------------- design -->
+      <section id="panel-design" class="panel">
+        <aside class="design-rail">
+          <div class="design-rail-head">
+            <div>
+              <h2>Styling</h2>
+              <p class="hint" id="design-scope"></p>
+            </div>
+          </div>
+          <div class="design-rail-body" id="design-controls"></div>
+        </aside>
+
+        <div class="design-main">
+          <div class="design-toolbar">
+            <div class="seg" id="design-mode">
+              <button class="seg-btn is-active" data-mode="paper">Paper</button>
+              <button class="seg-btn" data-mode="source">LaTeX</button>
+              <button class="seg-btn" data-mode="pdf">PDF</button>
+            </div>
+            <div class="seg">
+              <button class="seg-btn is-active" data-lang="en">EN</button>
+              <button class="seg-btn" data-lang="es">ES</button>
+            </div>
+            <span class="grow"></span>
+            <span class="hint" id="design-hint"></span>
+            <button id="design-copy" class="btn btn-quiet">Copy .tex</button>
+            <button id="design-compile" class="btn btn-primary">Compile PDF</button>
+          </div>
+
+          <div class="design-stage" id="design-stage">
+            <div class="paper-scroll" id="design-paper-scroll">
+              <article class="cv paper" id="design-paper"></article>
+            </div>
+            <pre class="tex-source" id="design-source"></pre>
+            <div class="pdf-stage" id="design-pdf"></div>
+          </div>
+        </div>
       </section>
 
       <!-- -------------------------------------------------------- preview -->

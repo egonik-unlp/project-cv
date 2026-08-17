@@ -15,6 +15,7 @@ import { assemble, buildQuestions, collectClaims, loadDecisions, loadSources, re
 import { runChecks } from "./checks.ts";
 import { COLLECTIONS, CV, SINGLETONS, ViewExport } from "./schema.ts";
 import { defaultView, project, viewsOf } from "./project.ts";
+import { languageOf, styleFor, toLatex } from "./latex.ts";
 import type { Claim, DecisionFile, Question, SourceFile, Warning } from "./model.ts";
 import { DECISIONS_FILE, OUT_DIR, SOURCES_DIR } from "./paths.ts";
 
@@ -166,6 +167,7 @@ export function writeOutputs(built: Built, includePrivate = false): string[] {
 
   mkdirSync(OUT_DIR, { recursive: true });
   mkdirSync(join(OUT_DIR, "views"), { recursive: true });
+  mkdirSync(join(OUT_DIR, "latex"), { recursive: true });
   const written: string[] = [];
   const write = (name: string, contents: string) => {
     writeFileSync(join(OUT_DIR, name), contents);
@@ -228,6 +230,18 @@ export function writeOutputs(built: Built, includePrivate = false): string[] {
     // rejects.
     write(`views/${view.key}.json`, `${JSON.stringify(checked.data, null, 2)}\n`);
     projected.set(view.key, checked.data);
+
+    // The same CV as a LaTeX document. Only the source is written here —
+    // compiling it needs a TeX engine, which the UI and `npm run pdf` offer but
+    // the build does not require.
+    write(
+      `latex/${view.key}.tex`,
+      toLatex(
+        checked.data as never,
+        styleFor(built.data!.styles, view.key),
+        languageOf(view),
+      ),
+    );
   }
 
   // `cv.json` stays the default view, so anything already reading it keeps working.

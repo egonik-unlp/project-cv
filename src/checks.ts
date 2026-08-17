@@ -179,6 +179,49 @@ export function runChecks(
     }
   }
 
+  /* ---- styling --------------------------------------------------------- */
+
+  // A view reads exactly one style record, so a second one would silently do
+  // nothing, and one attached to no view would never be read at all.
+  const styles = (cv.styles ?? []) as Array<Record<string, unknown>>;
+  const styledViews = new Map<string, string[]>();
+  for (const style of styles) {
+    const view = style.view as string;
+    if (!viewKeys.has(view)) {
+      warnings.push({
+        severity: "error",
+        code: "unknown-view",
+        path: `styles/${style.key}`,
+        message: `Styles view "${view}", which no view defines.`,
+      });
+      continue;
+    }
+    styledViews.set(view, [...(styledViews.get(view) ?? []), style.key as string]);
+  }
+  for (const [view, keys] of styledViews) {
+    if (keys.length > 1) {
+      warnings.push({
+        severity: "warn",
+        code: "duplicate-style",
+        path: `views/${view}`,
+        message:
+          `${keys.length} style records target this view (${keys.join(", ")}); ` +
+          `only "${keys[0]}" is used. Delete the others.`,
+      });
+    }
+  }
+  for (const view of views) {
+    if (styledViews.has(view.key as string)) continue;
+    warnings.push({
+      severity: "info",
+      code: "unstyled-view",
+      path: `views/${view.key}`,
+      message:
+        "No style record, so the LaTeX export uses the default styling. " +
+        "The Design tab creates one.",
+    });
+  }
+
   // Collections a section may legitimately point at: the keyed collections plus
   // `metrics`, which is a singleton but still renders as a block.
   const renderable = new Set([
@@ -186,7 +229,7 @@ export function runChecks(
     "metrics",
   ]);
   // The structural records describe views; they are not content on one.
-  for (const structural of ["sections", "groups", "views"]) renderable.delete(structural);
+  for (const structural of ["sections", "groups", "views", "styles"]) renderable.delete(structural);
 
   /** collection -> the views that show it at all. */
   const shownBy = new Map<string, Set<string>>();

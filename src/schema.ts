@@ -136,6 +136,114 @@ export const Section = z.object({
   visibility: Visibility,
 });
 
+/** A CSS/LaTeX colour, as a six-digit hex triplet. */
+export const HexColor = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/, "expected a hex colour such as #b03052");
+
+/**
+ * How one view is *typeset*.
+ *
+ * The view decides what a CV says and in what order; a style decides how it
+ * looks on paper. Both are per-view records for the same reason: the academic CV
+ * wants dates in the margin and a numbered publication list, the one-pager wants
+ * neither, and neither preference should be able to disturb the other.
+ *
+ * Every field is an aesthetic or organisational choice, never a LaTeX
+ * implementation detail — the engine, the packages and the macros are the
+ * generator's business (`src/latex.ts`), not something to configure. A view with
+ * no style record renders with `DEFAULT_STYLE`.
+ */
+export const Style = z.object({
+  key: z.string(),
+  /** `key` of the View this styling belongs to. */
+  view: z.string(),
+
+  /* -- page ------------------------------------------------------------- */
+  paper: z.enum(["a4", "letter"]),
+  /** Page margin in millimetres, all four sides. */
+  margin: z.number().min(8).max(45),
+  baseFontSize: z.enum(["10pt", "11pt", "12pt"]),
+  typeface: z.enum([
+    "latin-modern",
+    "palatino",
+    "times",
+    "charter",
+    "libertine",
+    "source-sans",
+    "helvetica",
+  ]),
+  /** Headings in the body face, or deliberately against it. */
+  headingTypeface: z.enum(["match", "sans", "serif"]),
+  /** How much air between entries and sections. */
+  density: z.enum(["compact", "normal", "airy"]),
+  /** Justified text, or ragged right. */
+  justify: z.boolean(),
+  pageNumbers: z.enum(["none", "plain", "with-name"]),
+  /** A line of small print at the foot of the first page. */
+  footerNote: z.string().optional(),
+
+  /* -- colour ----------------------------------------------------------- */
+  accentColor: HexColor,
+  inkColor: HexColor,
+  colorHeadings: z.boolean(),
+  colorLinks: z.boolean(),
+
+  /* -- masthead --------------------------------------------------------- */
+  mastheadAlign: z.enum(["left", "center"]),
+  nameCase: z.enum(["normal", "smallcaps", "uppercase"]),
+  nameSize: z.enum(["modest", "large", "display"]),
+  showHeadline: z.boolean(),
+  contactLayout: z.enum(["inline", "stacked", "two-column"]),
+  mastheadRule: z.enum(["none", "thin", "thick", "accent"]),
+
+  /* -- section headings ------------------------------------------------- */
+  sectionCase: z.enum(["normal", "smallcaps", "uppercase"]),
+  sectionRule: z.enum(["none", "underline", "rule", "band"]),
+  sectionAlign: z.enum(["left", "center"]),
+  /** Print the view's group bands as headings of their own. */
+  showGroupBands: z.boolean(),
+  /** Start every group band on a fresh page. */
+  pageBreakBeforeGroups: z.boolean(),
+
+  /* -- entries ---------------------------------------------------------- */
+  /** Where the dates go: down a margin column, right of the title, or in the subtitle. */
+  entryLayout: z.enum(["date-column", "date-right", "date-inline"]),
+  /** Width of the date column in millimetres, when there is one. */
+  dateColumnWidth: z.number().min(14).max(50),
+  dateFormat: z.enum(["month-year", "year", "numeric"]),
+  entryTitleStyle: z.enum(["bold", "smallcaps", "italic", "plain"]),
+  entryBullets: z.enum(["none", "dot", "dash", "rule"]),
+  /** Technology lists: run into a line, set as tags, or left off. */
+  technologies: z.enum(["inline", "tagged", "hidden"]),
+
+  /* -- publications ----------------------------------------------------- */
+  publicationNumbering: z.enum(["none", "numbered", "reverse-numbered"]),
+  /** Set the CV owner's own name in bold in author lists. */
+  emphasizeSelf: z.boolean(),
+  publicationTitleStyle: z.enum(["italic", "quoted", "plain"]),
+
+  /* -- skills ----------------------------------------------------------- */
+  skillsLayout: z.enum(["inline", "columns", "table"]),
+
+  /* -- organisation ----------------------------------------------------- */
+  /**
+   * What print does with a section the view marks `collapsed`. On screen it
+   * folds behind a count; on paper it can print in full, shrink to that same
+   * one-line count, or be left off this CV altogether.
+   */
+  collapsedSections: z.enum(["expand", "summarize", "omit"]),
+  /**
+   * Whether a section's `note` — the lede under its heading — is printed.
+   *
+   * Some ledes are content a reader wants ("Cátedra de Introducción a la
+   * Química…", which says what the appointments below belong to) and some are
+   * bookkeeping for whoever maintains the databank. This decides per CV rather
+   * than forcing the note itself to serve both audiences.
+   */
+  sectionNotes: z.enum(["print", "omit"]),
+});
+
 /** One paragraph of the personal statement. Kept as separate records so each
  *  paragraph can be translated and reordered independently. */
 export const SummaryBlock = z.object({
@@ -320,6 +428,7 @@ export const CV = z.object({
   views: z.array(View),
   groups: z.array(SectionGroup),
   sections: z.array(Section),
+  styles: z.array(Style),
   summary: z.array(SummaryBlock),
   contact: z.array(ContactPoint),
   links: z.array(Link),
@@ -355,6 +464,8 @@ export const ViewExport = z.object({
   generatedAt: z.string(),
   /** The view this file was projected through. */
   view: View,
+  /** How that view is typeset. Absent when it has no style record of its own. */
+  style: Style.optional(),
   profile: Profile,
   contact: z.array(ContactPoint),
   links: z.array(Link),
@@ -400,6 +511,8 @@ const NAMED: Array<[z.ZodType, string, string]> = [
   [View, "View", "One arrangement of the databank."],
   [SectionGroup, "SectionGroup", "A band of one view."],
   [Section, "Section", "A titled block of one view, and the records it draws."],
+  [HexColor, "HexColor", "A colour as a six-digit hex triplet, e.g. \"#b03052\"."],
+  [Style, "Style", "How one view is typeset."],
   [SummaryBlock, "SummaryBlock", "One paragraph of the personal statement."],
   [ContactPoint, "ContactPoint", "One way of reaching the person."],
   [Link, "Link", "An external profile."],
@@ -425,6 +538,7 @@ for (const [schema, id, description] of NAMED) {
 export type CV = z.infer<typeof CV>;
 export type Bilingual = z.infer<typeof Bilingual>;
 export type Period = z.infer<typeof Period>;
+export type Style = z.infer<typeof Style>;
 
 /**
  * Collections that are arrays of keyed records, mapped to the schema that
@@ -435,6 +549,7 @@ export const COLLECTIONS = {
   views: View,
   groups: SectionGroup,
   sections: Section,
+  styles: Style,
   summary: SummaryBlock,
   positions: Position,
   appointments: AcademicAppointment,

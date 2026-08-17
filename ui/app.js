@@ -6,6 +6,7 @@
  */
 
 import { initEdit, renderEdit } from "./edit.js";
+import { initDesign, renderDesign } from "./design.js";
 
 const CUSTOM = "__custom__";
 const OMIT = "__omit__";
@@ -24,7 +25,8 @@ let active = null;
 // Translations are on by default: the site's `Text` needs both languages, so a
 // gap is build-blocking rather than cosmetic.
 const enabledKinds = new Set(["conflict", "flagged", "translation"]);
-let lang = "en";
+/** The language every tab renders in. `setLanguage` is the only way to change it. */
+export let lang = "en";
 /** The view being looked at. The databank is the same either way. */
 export let currentView = null;
 
@@ -200,7 +202,7 @@ export function toast(message) {
 
 /* ---------------------------------------------------------------- render -- */
 
-function render() {
+export function render() {
   renderViewPicker();
   renderStatus();
   renderFilters();
@@ -208,6 +210,7 @@ function render() {
   renderWork();
   renderEdit();
   renderPreview();
+  renderDesign();
 }
 
 function renderStatus() {
@@ -217,8 +220,18 @@ function renderStatus() {
   const bits = [`${open} open`];
   if (errors) bits.push(`${errors} error${errors === 1 ? "" : "s"}`);
   if (!state.valid) bits.push("invalid");
-  pill.textContent = bits.join(" · ");
-  pill.classList.toggle("is-clear", open === 0 && errors === 0 && state.valid);
+
+  pill.replaceChildren(el("span", "pill-dot"), el("span", "", bits.join(" · ")));
+  // Three states, because they mean different things: the export is blocked, it
+  // would go out with known problems, or it is clean.
+  const level = !state.valid ? "is-error" : errors || open ? "is-warn" : "is-clear";
+  pill.classList.remove("is-error", "is-warn", "is-clear");
+  pill.classList.add(level);
+  pill.title = !state.valid
+    ? "The data does not satisfy the schema, so nothing can be exported yet."
+    : errors || open
+      ? "The export works, but there are unanswered questions or reported problems."
+      : "Everything is answered and every check passes.";
 }
 
 function renderFilters() {
@@ -785,42 +798,17 @@ function renderSection(section, source) {
   return block;
 }
 
-function renderPreview() {
-  const root = $("#cv");
+/**
+ * Render one projection as a CV, into whichever element is given.
+ *
+ * The Preview tab and the Design tab's paper both call this: one CV renderer,
+ * so a change to how a record is laid out cannot show up in one and not the
+ * other. Everything aesthetic is CSS on the container — the Design tab sets its
+ * own custom properties and data attributes and leaves the markup alone.
+ */
+export function renderCV(root, cv) {
   root.replaceChildren();
-  // A projection: the databank read through the selected view.
-  const cv = state.projections?.[currentView] ?? state.cv;
-  const w = L[lang];
   const add = (node) => node && root.append(node);
-
-  const hint = $("#preview-hint");
-  if (hint) {
-    const view = state.views?.find((v) => v.key === currentView);
-    hint.textContent = view
-      ? `out/views/${view.key}.json — ${t(view.description ?? view.label)}`
-      : "out/cv.json — private fields excluded.";
-  }
-
-  /* problems */
-  const errors = state.warnings.filter((x) => x.severity === "error");
-  if (errors.length || !state.valid) {
-    const box = el("div", "problems");
-    box.append(el("h2", "", `${w.problems} — ${errors.length + state.issues.length}`));
-    const ul = document.createElement("ul");
-    for (const issue of state.issues) {
-      const li = document.createElement("li");
-      li.append(el("code", "", issue.path), document.createTextNode(` — ${issue.message}`));
-      ul.append(li);
-    }
-    for (const e of errors.slice(0, 12)) {
-      const li = document.createElement("li");
-      li.append(el("code", "", e.path), document.createTextNode(` — ${e.message}`));
-      ul.append(li);
-    }
-    if (errors.length > 12) ul.append(el("li", "", `…and ${errors.length - 12} more.`));
-    box.append(ul);
-    root.append(box);
-  }
 
   /* masthead */
   const p = cv.profile ?? {};
@@ -869,10 +857,53 @@ function renderPreview() {
   }
 }
 
+function renderPreview() {
+  const root = $("#cv");
+  root.replaceChildren();
+  // A projection: the databank read through the selected view.
+  const cv = state.projections?.[currentView] ?? state.cv;
+  const w = L[lang];
+
+  const hint = $("#preview-hint");
+  if (hint) {
+    const view = state.views?.find((v) => v.key === currentView);
+    hint.textContent = view
+      ? `out/views/${view.key}.json — ${t(view.description ?? view.label)}`
+      : "out/cv.json — private fields excluded.";
+  }
+
+  /* problems */
+  const errors = state.warnings.filter((x) => x.severity === "error");
+  if (errors.length || !state.valid) {
+    const box = el("div", "problems");
+    box.append(el("h2", "", `${w.problems} — ${errors.length + state.issues.length}`));
+    const ul = document.createElement("ul");
+    for (const issue of state.issues) {
+      const li = document.createElement("li");
+      li.append(el("code", "", issue.path), document.createTextNode(` — ${issue.message}`));
+      ul.append(li);
+    }
+    for (const e of errors.slice(0, 12)) {
+      const li = document.createElement("li");
+      li.append(el("code", "", e.path), document.createTextNode(` — ${e.message}`));
+      ul.append(li);
+    }
+    if (errors.length > 12) ul.append(el("li", "", `…and ${errors.length - 12} more.`));
+    box.append(ul);
+    root.append(box);
+  }
+
+  // The document itself, from the shared renderer. Appended after the problems
+  // box rather than replacing it, so it renders into the same element.
+  const document_ = el("div", "cv-doc");
+  renderCV(document_, cv);
+  root.append(document_);
+}
+
 /* ----------------------------------------------------------------- chrome -- */
 
 /** Tabs live in the URL hash, so a view can be linked to and reloaded into. */
-const TABS = ["reconcile", "edit", "preview"];
+const TABS = ["reconcile", "edit", "preview", "design"];
 
 function showTab(name) {
   const target = TABS.includes(name) ? name : "reconcile";
@@ -957,26 +988,63 @@ $("#view-select").onchange = (event) => {
   currentView = event.target.value;
   // A view can declare the language it is meant to be read in.
   const view = state.views?.find((v) => v.key === currentView);
-  if (view && view.language !== "both") setLang(view.language);
+  if (view && view.language !== "both") syncLanguage(view.language);
   render();
 };
 
-function setLang(next) {
-  lang = next;
-  for (const btn of document.querySelectorAll("#lang .seg-btn")) {
-    btn.classList.toggle("is-active", btn.dataset.lang === next);
+/**
+ * The whole app reads one language at a time.
+ *
+ * Preview and Design each have their own EN/ES control, and both come here: two
+ * toggles that could disagree would be two answers to the same question.
+ */
+export function setLanguage(next) {
+  syncLanguage(next);
+  renderPreview();
+  renderDesign();
+}
+
+function syncLanguage(next) {
+  lang = next === "es" ? "es" : "en";
+  for (const btn of document.querySelectorAll("[data-lang]")) {
+    btn.classList.toggle("is-active", btn.dataset.lang === lang);
   }
 }
 
-for (const btn of document.querySelectorAll("#lang .seg-btn")) {
-  btn.onclick = () => {
-    lang = btn.dataset.lang;
-    for (const other of document.querySelectorAll("#lang .seg-btn")) {
-      other.classList.toggle("is-active", other === btn);
-    }
-    renderPreview();
-  };
+for (const btn of document.querySelectorAll("[data-lang]")) {
+  btn.onclick = () => setLanguage(btn.dataset.lang);
 }
+
+/**
+ * Theme, in three states.
+ *
+ * "System" is the default and stamps nothing, leaving the media query in charge;
+ * the other two stamp `data-theme` and win over it. The choice is remembered
+ * because being asked twice for the same preference is a bug.
+ */
+const THEMES = [
+  { id: "system", icon: "◐", label: "Theme: follow the system" },
+  { id: "light", icon: "☀", label: "Theme: light" },
+  { id: "dark", icon: "☾", label: "Theme: dark" },
+];
+
+function applyTheme(id) {
+  const theme = THEMES.find((x) => x.id === id) ?? THEMES[0];
+  if (theme.id === "system") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme.id;
+  localStorage.setItem("cv-theme", theme.id);
+  const btn = $("#theme");
+  btn.textContent = theme.icon;
+  btn.title = `${theme.label} — click to change`;
+  btn.dataset.theme = theme.id;
+}
+
+applyTheme(localStorage.getItem("cv-theme") ?? "system");
+
+$("#theme").onclick = () => {
+  const at = THEMES.findIndex((x) => x.id === ($("#theme").dataset.theme ?? "system"));
+  applyTheme(THEMES[(at + 1) % THEMES.length].id);
+};
 
 $("#show-quality").onchange = (event) => {
   document.body.classList.toggle("show-quality", event.target.checked);
@@ -1021,6 +1089,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 initEdit();
+initDesign();
 
 load().catch((error) => {
   document.body.append(el("pre", "", `Failed to load: ${error.message}`));

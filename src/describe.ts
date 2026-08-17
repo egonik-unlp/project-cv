@@ -70,11 +70,36 @@ const TITLE_ORDER = [
 
 type JsonSchema = Record<string, any>;
 
-function unwrapNullable(node: JsonSchema): { node: JsonSchema; nullable: boolean } {
-  const branches: JsonSchema[] | undefined = node.anyOf ?? node.oneOf;
-  if (!branches) return { node, nullable: false };
-  const real = branches.filter((b) => b.type !== "null");
-  return { node: real[0] ?? node, nullable: real.length < branches.length };
+/**
+ * Follow a `$ref` back to the definition it points at.
+ *
+ * Every named type in `src/schema.ts` is registered so that generated code gets
+ * `struct Bilingual` rather than an anonymous nested object — which also means
+ * `z.toJSONSchema` hoists it into `$defs` and leaves a `$ref` behind. Unresolved,
+ * a bilingual field looks like an untyped object and the editor falls back to a
+ * JSON textarea for it. Resolving here is what keeps two languages side by side,
+ * a from/to/ongoing period, and a select on an enum.
+ */
+function deref(node: JsonSchema, defs: JsonSchema, seen = new Set<string>()): JsonSchema {
+  const ref: unknown = node.$ref;
+  if (typeof ref !== "string" || !ref.startsWith("#/$defs/")) return node;
+
+  const name = ref.slice("#/$defs/".length);
+  if (seen.has(name) || !defs[name]) return node;
+  seen.add(name);
+
+  // Anything alongside the `$ref` — a description, a default — still wins.
+  const { $ref, ...rest } = node;
+  void $ref;
+  return { ...deref(defs[name], defs, seen), ...rest };
+}
+
+function unwrapNullable(node: JsonSchema, defs: JsonSchema): { node: JsonSchema; nullable: boolean } {
+  const resolved = deref(node, defs);
+  const branches: JsonSchema[] | undefined = resolved.anyOf ?? resolved.oneOf;
+  if (!branches) return { node: resolved, nullable: false };
+  const real = branches.map((b) => deref(b, defs)).filter((b) => b.type !== "null");
+  return { node: real[0] ?? resolved, nullable: real.length < branches.length };
 }
 
 function kindOf(node: JsonSchema, name: string): FieldKind {
@@ -106,12 +131,13 @@ function kindOf(node: JsonSchema, name: string): FieldKind {
 
 function describeShape(schema: z.ZodType, name: string, singleton: boolean): CollectionSpec {
   const json = z.toJSONSchema(schema, { target: "draft-2020-12", io: "output" }) as JsonSchema;
+  const defs = (json.$defs ?? {}) as JsonSchema;
   const required = new Set<string>(json.required ?? []);
   const fields: FieldSpec[] = [];
 
   for (const [field, raw] of Object.entries(json.properties ?? {})) {
     if (SYSTEM.has(field)) continue;
-    const { node, nullable } = unwrapNullable(raw as JsonSchema);
+    const { node, nullable } = unwrapNullable(raw as JsonSchema, defs);
     fields.push({
       name: field,
       kind: kindOf(node, field),

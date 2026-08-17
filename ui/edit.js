@@ -95,7 +95,9 @@ function outline() {
   }
 
   // Everything else in the databank, off by default but one switch away.
-  const STRUCTURAL = ["views", "sections", "groups"];
+  // Styling belongs to a view, not to a CV's contents — it has its own tab, and
+  // is listed here only so every record in the databank stays reachable.
+  const STRUCTURAL = ["views", "sections", "groups", "styles"];
   for (const name of Object.keys(state.spec)) {
     if (STRUCTURAL.includes(name)) continue;
     add(name, `off:${name}`, humanize(name), band("Not on this CV"), null, false);
@@ -587,12 +589,12 @@ export function renderEdit() {
 
 function renderBlock(block, records) {
   const spec = state.spec[block.collection];
-  // `sections` and `groups` exist once per view; show the one in focus.
-  if (block.collection === "sections" || block.collection === "groups") {
+  // `sections`, `groups` and `styles` belong to one view; show the one in focus.
+  if (["sections", "groups", "styles"].includes(block.collection)) {
     records = records.filter((r) => r.data.view === currentView);
   }
 
-  const structural = ["views", "sections", "groups"].includes(block.collection);
+  const structural = ["views", "sections", "groups", "styles"].includes(block.collection);
   const masthead = ["profile", "contact", "links"].includes(block.collection);
   const togglable = !structural && !masthead;
 

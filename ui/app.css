@@ -29,8 +29,10 @@
   --serif: ui-serif, Georgia, "Iowan Old Style", "Times New Roman", serif;
 }
 
+/* Three states, not two: an explicit choice stamps `data-theme` on the root,
+   and "follow the system" stamps nothing and leaves it to the media query. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #16161a;
     --surface: #1e1e23;
     --surface-2: #26262c;
@@ -48,6 +50,25 @@
     --info: #86b6e6;
     --info-soft: #1b2b3d;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #16161a;
+  --surface: #1e1e23;
+  --surface-2: #26262c;
+  --line: #33333b;
+  --line-strong: #45454f;
+  --ink: #ecece8;
+  --ink-2: #b3b3ad;
+  --ink-3: #9a9aa4;
+  --accent: #ff7d9e;
+  --accent-soft: #3a1d27;
+  --warn: #e8b464;
+  --warn-soft: #3a2e1a;
+  --ok: #7fc79b;
+  --ok-soft: #1d3227;
+  --info: #86b6e6;
+  --info-soft: #1b2b3d;
 }
 
 * { box-sizing: border-box; }
@@ -73,62 +94,147 @@ code, .mono { font-family: var(--mono); font-size: 0.88em; }
 .bar {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 0 20px;
-  height: 54px;
+  gap: 14px;
+  padding: 0 16px;
+  height: 56px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
   flex: none;
+  /* The bar is the one element that never scrolls away, so it sits above. */
+  position: relative;
+  z-index: var(--z-sticky);
 }
 
-.bar h1 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 620;
-  letter-spacing: -0.01em;
+/* -- brand ----------------------------------------------------------------- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  padding: 4px 6px 4px 2px;
+  border-radius: var(--radius-sm);
+}
+.brand:hover { background: var(--surface-2); }
+
+.logo { width: 26px; height: 26px; flex: none; display: block; }
+.logo-back {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  opacity: 0.5;
+}
+.logo-front {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.logo-line { fill: var(--ink); opacity: 0.32; }
+.logo-line.is-accent { fill: var(--accent); opacity: 1; }
+/* A hair of movement on hover: the sheets separate, as if fanned. */
+.logo-back { transition: transform var(--base) var(--ease); }
+.brand:hover .logo-back { transform: translate(1.2px, -1.2px); }
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-text strong { font-size: 14px; font-weight: 640; letter-spacing: -0.01em; }
+.brand-sub {
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.bar-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  flex: none;
 }
 
 .bar-end {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-.tabs { display: flex; gap: 2px; }
+/* -- tabs ------------------------------------------------------------------ */
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-2);
+  border-radius: 9px;
+}
 
 .tab {
   border: 0;
   background: none;
   font: inherit;
+  font-size: 13.5px;
   color: var(--ink-3);
-  padding: 6px 12px;
-  border-radius: 7px;
+  padding: 5px 13px;
+  border-radius: 6px;
   cursor: pointer;
+  transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
 }
-.tab:hover { color: var(--ink); background: var(--surface-2); }
-.tab.is-active { color: var(--ink); background: var(--surface-2); font-weight: 560; }
+.tab:hover { color: var(--ink); }
+.tab.is-active {
+  color: var(--ink);
+  background: var(--surface);
+  font-weight: 560;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.07);
+}
 
-.view-picker { display: flex; align-items: center; gap: 8px; }
+.view-picker { display: flex; align-items: center; gap: 7px; }
 .view-picker label {
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 650;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
-.select-wrap-sm { width: auto; min-width: 150px; }
+.select-wrap-sm { width: auto; min-width: 148px; }
 .select-wrap-sm select.input { font-size: 13px; padding: 5px 30px 5px 10px; }
 
+/* -- status ---------------------------------------------------------------- */
+
 .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 12.5px;
   color: var(--ink-2);
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 20px;
   background: var(--surface-2);
   white-space: nowrap;
 }
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
 .pill.is-clear { background: var(--ok-soft); color: var(--ok); }
+.pill.is-warn { background: var(--warn-soft); color: var(--warn); }
+.pill.is-error { background: var(--accent-soft); color: var(--accent); }
+
+.btn-icon {
+  padding: 5px 8px;
+  font-size: 14px;
+  line-height: 1;
+  min-width: 30px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 1080px) {
+  .brand-text, .view-picker label { display: none; }
+}
 
 .btn {
   font: inherit;
@@ -431,7 +537,13 @@ main { flex: 1; min-height: 0; }
   padding: 46px 30px 120px;
 }
 
-.cv-name { font: 640 34px/1.15 var(--sans); letter-spacing: -0.022em; margin: 0; }
+/* Sizes go through custom properties so the Design tab's paper can restate them
+   in the units the chosen style asks for, without a second CV renderer. */
+.cv-name {
+  font: 640 var(--cv-name-size, 34px) / 1.15 var(--cv-head-font, var(--sans));
+  letter-spacing: -0.022em;
+  margin: 0;
+}
 .cv-headline { font: 400 19px/1.3 var(--serif); font-style: italic; color: var(--accent); margin: 7px 0 0; }
 .cv-meta { color: var(--ink-3); font-size: 13.5px; margin-top: 12px; display: flex; gap: 14px; flex-wrap: wrap; }
 .cv-meta a { color: var(--ink-2); }
@@ -1051,4 +1163,498 @@ select.input {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
   }
+}
+
+
+/* ========================================================================== */
+/*  Design mode                                                               */
+/*                                                                            */
+/*  The rail asks the questions; the stage answers them three ways — an        */
+/*  approximate sheet of paper, the LaTeX the export writes, and the compiled  */
+/*  PDF. Everything under `.paper` restates the CV in print units so that the  */
+/*  one CV renderer can serve both tabs.                                      */
+/* ========================================================================== */
+
+#panel-design.is-active { display: flex; }
+
+/* -- the rail -------------------------------------------------------------- */
+
+.design-rail {
+  width: 336px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.design-rail-head {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.design-rail-head h2 { margin: 0; font-size: 14px; font-weight: 620; }
+.design-rail-head .hint { display: block; margin-top: 2px; font-family: var(--mono); font-size: 11px; }
+
+.design-rail-body { overflow-y: auto; flex: 1; padding: 4px 16px 60px; }
+
+.design-group { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.design-group:last-child { border-bottom: 0; }
+.design-group-title {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.design-group-note { margin: 5px 0 0; font-size: 12px; color: var(--ink-3); }
+
+.design-row { margin-top: 13px; }
+.design-row.is-dim { opacity: 0.42; }
+.design-row-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
+.design-label { font-size: 12.5px; color: var(--ink-2); font-weight: 520; }
+.design-value {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.design-help { margin: 5px 0 0; font-size: 11.5px; color: var(--ink-3); }
+/* A switch here labels a design choice, not a state of the CV: same voice as
+   every other label in the rail. */
+.design-row .switch-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12.5px;
+  font-weight: 520;
+  color: var(--ink-2);
+}
+
+.design-empty {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.design-empty h3 { margin: 0 0 6px; font-size: 13.5px; }
+.design-empty p { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-2); }
+
+/* -- controls -------------------------------------------------------------- */
+
+.range {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 18px;
+  cursor: pointer;
+}
+
+.choices { display: flex; gap: 4px; }
+.choice {
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.choice:hover { border-color: var(--line-strong); }
+.choice.is-on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.stack { display: grid; gap: 4px; }
+.stack-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.stack-item:hover { border-color: var(--line-strong); }
+.stack-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  flex: none;
+}
+.stack-item.is-on { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+.stack-item.is-on .stack-dot { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 2px var(--surface); }
+
+.faces { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.face {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+  text-align: left;
+}
+.face:hover { border-color: var(--line-strong); }
+.face.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.face-name { font-size: 12px; font-weight: 600; }
+.face-sample { font-size: 14px; color: var(--ink-3); }
+
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.preset {
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 20px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.preset:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+.color-row { display: flex; align-items: center; gap: 8px; }
+.color-swatch {
+  width: 38px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.color-swatch::-webkit-color-swatch-wrapper { padding: 2px; }
+.color-swatch::-webkit-color-swatch { border: 0; border-radius: 4px; }
+.input-hex { font-family: var(--mono); font-size: 12px; max-width: 110px; }
+
+/* -- the stage ------------------------------------------------------------- */
+
+.design-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.design-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  flex: none;
+}
+
+.design-stage { flex: 1; min-height: 0; position: relative; background: var(--surface-2); }
+.design-stage > * { display: none; height: 100%; }
+.design-stage[data-mode="paper"] > .paper-scroll { display: block; }
+.design-stage[data-mode="source"] > .tex-source { display: block; }
+.design-stage[data-mode="pdf"] > .pdf-stage { display: block; }
+
+.paper-scroll { overflow: auto; padding: 26px 20px 70px; }
+
+.tex-source {
+  overflow: auto;
+  margin: 0;
+  padding: 18px 22px 60px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  background: var(--surface);
+  tab-size: 2;
+}
+
+.pdf-stage { background: var(--surface-2); }
+.pdf-frame { width: 100%; height: 100%; border: 0; display: block; background: var(--surface-2); }
+.pdf-note { padding: 26px; color: var(--ink-3); font-size: 13px; }
+.pdf-error {
+  margin: 0;
+  padding: 20px 24px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--warn);
+  background: var(--warn-soft);
+  height: 100%;
+  overflow: auto;
+}
+
+/* -- the paper ------------------------------------------------------------- */
+
+/* Always a white sheet with the chosen ink, whatever the app's theme is: this
+   is paper, and paper does not have a dark mode. */
+.cv.paper {
+  width: var(--paper-w, 210mm);
+  min-height: var(--paper-h, 297mm);
+  max-width: none;
+  margin: 0 auto;
+  padding: var(--paper-pad, 20mm);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--paper-font, var(--serif));
+  font-size: var(--paper-size, 11pt);
+  line-height: var(--paper-line, 1.42);
+  box-shadow: 0 8px 34px rgb(0 0 0 / 0.24);
+  border-radius: 1px;
+}
+
+.paper a { color: var(--ink-2); text-decoration: none; }
+.paper[data-links="accent"] a { color: var(--accent); }
+.paper .q-flag { display: none; }
+body.show-quality .paper .entry.is-disputed,
+body.show-quality .paper .pub.is-disputed { box-shadow: none; padding-left: 0; }
+
+/* masthead */
+.paper .cv-masthead { padding-bottom: 0.7em; border-bottom: 0; }
+.paper[data-masthead-rule="thin"] .cv-masthead { border-bottom: 1px solid var(--hairline); }
+.paper[data-masthead-rule="thick"] .cv-masthead { border-bottom: 2px solid var(--ink); }
+.paper[data-masthead-rule="accent"] .cv-masthead { border-bottom: 2.5px solid var(--accent); }
+.paper[data-align="center"] .cv-masthead { text-align: center; }
+.paper[data-align="center"] .cv-meta { justify-content: center; }
+.paper .cv-name { letter-spacing: -0.01em; }
+.paper[data-name-case="uppercase"] .cv-name { text-transform: uppercase; letter-spacing: 0.02em; }
+.paper[data-name-case="smallcaps"] .cv-name {
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: 0.04em;
+}
+.paper .cv-headline { font-family: inherit; font-size: 1.1em; margin-top: 0.2em; }
+.paper[data-headline="off"] .cv-headline { display: none; }
+.paper .cv-meta { font-size: 0.78em; gap: 0.9em; margin-top: 0.6em; color: var(--ink-3); }
+.paper[data-contact="stacked"] .cv-meta { flex-direction: column; gap: 0.1em; }
+.paper[data-contact="two-column"] .cv-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.1em 1.4em;
+}
+
+/* headings */
+.paper .cv-band { margin-top: var(--gap-band, 2.4em); }
+.paper .cv-section { margin-top: var(--gap-section, 1.6em); }
+.paper .cv-band .cv-section:first-of-type { margin-top: 0.7em; }
+.paper .cv-band-title {
+  font-size: 1.25em;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 0.15em;
+}
+.paper .cv-band-title, .paper .cv-section-title { font-family: var(--cv-head-font, inherit); }
+/* A heading is its own paragraph on paper, so a rule under it runs the width of
+   the text block — as `\hrule` does — rather than stopping at the words. */
+.paper .cv-section-title {
+  display: block;
+  font-size: 0.92em;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  margin-bottom: 0.35em;
+}
+.paper[data-headings="ink"] .cv-band-title,
+.paper[data-headings="ink"] .cv-section-title { color: var(--ink); }
+.paper[data-bands="off"] .cv-band-title { display: none; }
+.paper[data-section-case="normal"] .cv-section-title { text-transform: none; letter-spacing: 0.01em; }
+.paper[data-section-case="smallcaps"] .cv-section-title {
+  text-transform: lowercase;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+}
+.paper[data-section-case="uppercase"] .cv-section-title { text-transform: uppercase; }
+.paper[data-section-rule="rule"] .cv-section-title {
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 0.2em;
+}
+.paper[data-section-rule="underline"] .cv-section-title {
+  border-bottom: 1.5px solid var(--accent);
+  padding-bottom: 0.15em;
+}
+.paper[data-section-rule="band"] .cv-section-title {
+  background: var(--band);
+  padding: 0.25em 0.5em;
+}
+.paper[data-section-align="center"] .cv-section-title,
+.paper[data-section-align="center"] .cv-band-title { text-align: center; }
+.paper .cv-section-note { font-size: 0.8em; margin-bottom: 0.5em; max-width: none; }
+.paper .cv-section > details > summary { border: 0; padding: 0; background: none; }
+.paper .cv-section > details > summary::after { display: none; }
+.paper .cv-section-count { font-size: 0.78em; margin-left: 0.6em; }
+
+/* body text */
+.paper .cv-para { font-size: 0.95em; max-width: none; color: var(--ink); margin-bottom: 0.5em; }
+.paper[data-justify="on"] .cv-para,
+.paper[data-justify="on"] .entry-body { text-align: justify; hyphens: auto; }
+
+/* entries */
+.paper .entry { padding: 0; border-bottom: 0; margin-top: var(--gap-entry, 0.85em); }
+.paper .cv-section-title + .entry, .paper .cv-section-note + .entry { margin-top: 0; }
+.paper .entry-title { font-size: 1em; font-weight: 620; }
+.paper .entry-when { font-size: 0.78em; color: var(--ink-3); }
+.paper .entry-sub { font-size: 0.82em; margin-top: 0.1em; }
+.paper .entry-body { font-size: 0.92em; margin-top: 0.25em; max-width: none; }
+.paper[data-title-style="smallcaps"] .entry-title {
+  font-variant: small-caps;
+  text-transform: lowercase;
+  font-weight: 560;
+}
+.paper[data-title-style="italic"] .entry-title { font-style: italic; font-weight: 500; }
+.paper[data-title-style="plain"] .entry-title { font-weight: 440; }
+
+.paper[data-entry="date-column"] .entry { position: relative; padding-left: var(--date-w, 24mm); }
+.paper[data-entry="date-column"] .entry-head { display: block; }
+.paper[data-entry="date-column"] .entry-when {
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  width: var(--date-w, 24mm);
+  margin: 0;
+  white-space: normal;
+}
+.paper[data-entry="date-inline"] .entry-when {
+  margin-left: 0.7em;
+  font-size: 0.82em;
+  color: var(--ink-3);
+}
+.paper[data-entry="date-inline"] .entry-head { gap: 0; }
+
+.paper[data-bullets="dot"] .entry-title::before,
+.paper[data-bullets="dash"] .entry-title::before {
+  color: var(--accent);
+  margin-right: 0.45em;
+}
+.paper[data-bullets="dot"] .entry-title::before { content: "\2022"; }
+.paper[data-bullets="dash"] .entry-title::before { content: "\2013"; }
+.paper[data-bullets="rule"] .entry + .entry {
+  border-top: 1px solid var(--hairline);
+  padding-top: var(--gap-entry, 0.85em);
+}
+/* A margin column already says where an entry starts. */
+.paper[data-entry="date-column"] .entry-title::before { content: none; }
+
+/* technologies */
+.paper .tags { gap: 0.3em; margin-top: 0.3em; }
+.paper[data-tech="hidden"] .tags { display: none; }
+.paper[data-tech="inline"] .tags span {
+  background: none;
+  padding: 0;
+  font-size: 0.78em;
+  color: var(--ink-3);
+}
+.paper[data-tech="inline"] .tags span:not(:last-child)::after { content: " \00b7"; }
+.paper[data-tech="tagged"] .tags span {
+  background: var(--band);
+  color: var(--ink-2);
+  font-size: 0.72em;
+  padding: 0.1em 0.5em;
+}
+
+/* publications */
+.paper .pub {
+  padding: 0;
+  border-bottom: 0;
+  margin-top: var(--gap-entry, 0.85em);
+  font-size: 1em;
+  position: relative;
+}
+.paper .cv-section-title + .pubs .pub:first-child { margin-top: 0; }
+.paper[data-pubs="numbered"] .pub,
+.paper[data-pubs="reverse-numbered"] .pub { padding-left: 2.2em; }
+.paper[data-pubs="numbered"] .pub::before,
+.paper[data-pubs="reverse-numbered"] .pub::before {
+  content: attr(data-n);
+  position: absolute;
+  left: 0;
+  top: 0.1em;
+  font-size: 0.82em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.paper .pub-title { font-size: 0.95em; font-weight: 560; }
+.paper[data-pub-title="italic"] .pub-title { font-style: italic; font-weight: 440; }
+.paper[data-pub-title="quoted"] .pub-title::before { content: "\201C"; }
+.paper[data-pub-title="quoted"] .pub-title::after { content: "\201D"; }
+.paper .pub-authors { font-size: 0.8em; color: var(--ink-2); margin-top: 0.1em; }
+.paper .pub-venue { font-size: 0.78em; margin-top: 0.05em; }
+.paper[data-self="plain"] .me { font-weight: 440; color: var(--ink-2); }
+
+/* metrics */
+.paper .stats { gap: 1.1em; margin-top: 0.4em; }
+.paper .stat {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  background: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+}
+.paper .stat b { display: inline; font-size: 1.2em; color: var(--accent); }
+.paper .stat span { font-size: 0.78em; }
+
+/* skills */
+.paper .skill-group { padding: 0; border-bottom: 0; margin-top: var(--gap-entry, 0.85em); }
+.paper .skill-title { font-size: 0.85em; margin: 0 0 0.2em; color: var(--ink); }
+.paper .skill-items { gap: 0.25em; }
+.paper .skill {
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: 0.85em;
+  color: var(--ink-2);
+}
+.paper .skill.primary { background: none; color: var(--ink); font-weight: 560; }
+.paper .skill:not(:last-child)::after { content: " \00b7"; color: var(--ink-3); }
+.paper[data-skills="inline"] .skill-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+}
+.paper[data-skills="inline"] .skill-title { white-space: nowrap; margin: 0; }
+/* Only the groups go into columns. LaTeX wraps `multicols` around them and not
+   around the heading, so the heading spans here too — otherwise its rule stops
+   at the first column and the paper stops matching the PDF. */
+.paper[data-skills="columns"] .cv-section:has(.skill-group) {
+  column-count: 2;
+  column-gap: 2em;
+}
+.paper[data-skills="columns"] .cv-section:has(.skill-group) > .cv-section-title,
+.paper[data-skills="columns"] .cv-section:has(.skill-group) > .cv-section-note,
+.paper[data-skills="columns"] .cv-section:has(.skill-group) > details {
+  column-span: all;
+}
+.paper[data-skills="columns"] .skill-group { break-inside: avoid; }
+/* The first group must not be pushed clear of the heading it belongs to. */
+.paper[data-skills="columns"] .cv-section-title + .skill-group { margin-top: 0.4em; }
+.paper[data-skills="table"] .skill-group {
+  display: grid;
+  grid-template-columns: 27% 1fr;
+  gap: 0.7em;
+  align-items: baseline;
+}
+
+.paper-footer {
+  margin-top: 2.4em;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.72em;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+@media (max-width: 1180px) {
+  .design-rail { width: 290px; }
+}
+@media (max-width: 900px) {
+  .design-rail { display: none; }
 }

@@ -9,6 +9,7 @@
     "ui": "node src/serve.ts",
     "report": "node src/reconcile.ts --report",
     "build": "node src/build.ts",
+    "pdf": "node src/pdf.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
